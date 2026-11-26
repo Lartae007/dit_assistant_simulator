@@ -1,0 +1,5309 @@
+[index.html](https://github.com/user-attachments/files/35461360/index.html)
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sony Cinema Line &amp; DIT Assistant Simulator</title>
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & CLEAR STUDIO DARK THEME (ZERO EXTERNAL IMAGES)
+       ========================================================================== */
+    :root {
+      --bg-app: #0a0d12;
+      --bg-surface: #121721;
+      --bg-card: #171e2b;
+      --bg-card-hover: #1d2636;
+      --bg-input: #0d1118;
+      --border: #263145;
+      --border-strong: #394966;
+      --text-main: #f8fafc;
+      --text-sub: #cbd5e1;
+      --text-muted: #94a3b8;
+      --sony-orange: #ff6b00;
+      --sony-orange-hover: #ff852b;
+      --sony-orange-bg: rgba(255, 107, 0, 0.14);
+      --dit-cyan: #38bdf8;
+      --dit-cyan-bg: rgba(56, 189, 248, 0.14);
+      --ok-green: #22c55e;
+      --ok-green-bg: rgba(34, 197, 94, 0.14);
+      --warn-amber: #f59e0b;
+      --warn-amber-bg: rgba(245, 158, 11, 0.15);
+      --err-red: #ef4444;
+      --err-red-bg: rgba(239, 68, 68, 0.16);
+      --radius-xl: 16px;
+      --radius-lg: 12px;
+      --radius-md: 9px;
+      --radius-sm: 7px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Thai", "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.55;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.08s ease, box-shadow 0.15s ease;
+    }
+
+    button:active {
+      transform: scale(0.985);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+    }
+
+    /* ==========================================================================
+       2. TOP STICKY HEADER & 4 LARGE NAVIGATION TABS
+       ========================================================================== */
+    .app-header {
+      background: rgba(13, 17, 24, 0.96);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(8px);
+    }
+
+    .header-top-row {
+      max-width: 1540px;
+      margin: 0 auto;
+      padding: 10px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      background: linear-gradient(135deg, var(--sony-orange), #d94600);
+      color: #090b0f;
+      font-family: var(--font-mono);
+      font-weight: 900;
+      font-size: 11.5px;
+      padding: 5px 10px;
+      border-radius: var(--radius-sm);
+      letter-spacing: 0.4px;
+    }
+
+    .brand-title {
+      font-size: 15.5px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .header-right-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .portal-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--dit-cyan-bg);
+      border: 1.5px solid rgba(56, 189, 248, 0.45);
+      color: var(--dit-cyan);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 12.5px;
+      font-weight: 800;
+      min-height: 38px;
+    }
+
+    .portal-btn:hover {
+      background: rgba(56, 189, 248, 0.24);
+    }
+
+    .active-cam-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 12.5px;
+      min-height: 38px;
+    }
+
+    .active-cam-pill:hover {
+      border-color: var(--sony-orange);
+      background: var(--bg-card-hover);
+    }
+
+    .cam-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--ok-green);
+      box-shadow: 0 0 8px rgba(34, 197, 94, 0.65);
+      flex-shrink: 0;
+    }
+
+    .nav-tabs-bar {
+      max-width: 1540px;
+      margin: 0 auto;
+      padding: 0 18px 10px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    @media (max-width: 920px) {
+      .nav-tabs-bar {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 520px) {
+      .nav-tabs-bar {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .main-nav-tab {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      color: var(--text-sub);
+      font-size: 13px;
+      font-weight: 700;
+      min-height: 42px;
+      text-align: center;
+    }
+
+    .main-nav-tab:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--border-strong);
+      color: var(--text-main);
+    }
+
+    .main-nav-tab.active {
+      background: var(--sony-orange);
+      border-color: var(--sony-orange);
+      color: #090b0f;
+      font-weight: 800;
+      box-shadow: 0 4px 16px rgba(255, 107, 0, 0.28);
+    }
+
+    .tab-container {
+      max-width: 1540px;
+      margin: 0 auto;
+      padding: 18px 18px 52px;
+    }
+
+    /* ==========================================================================
+       3. SONY CINE PORTAL MODAL
+       ========================================================================== */
+    .portal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 13, 0.85);
+      backdrop-filter: blur(6px);
+      z-index: 90;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+    }
+
+    .portal-modal {
+      width: 100%;
+      max-width: 1060px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-xl);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.75);
+    }
+
+    .portal-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+    }
+
+    .portal-close {
+      padding: 8px 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .portal-close:hover {
+      border-color: var(--sony-orange);
+      color: var(--sony-orange);
+    }
+
+    .flagship-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .flagship-card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .flagship-card:hover {
+      border-color: var(--sony-orange);
+      background: var(--bg-card-hover);
+    }
+
+    .flagship-start-btn {
+      margin-top: auto;
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: var(--sony-orange);
+      color: #090b0f;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .flagship-start-btn:hover {
+      background: var(--sony-orange-hover);
+    }
+
+    /* ==========================================================================
+       4. TAB 1: CAMERA SELECTION HUB (12 MODELS, ZERO EXTERNAL IMAGES)
+       ========================================================================== */
+    .hub-intro {
+      background: linear-gradient(135deg, rgba(255, 107, 0, 0.12), rgba(56, 189, 248, 0.06));
+      border: 1px solid var(--border-strong);
+      border-left: 4px solid var(--sony-orange);
+      border-radius: var(--radius-lg);
+      padding: 16px 20px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .hub-intro h1 {
+      font-size: 20px;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .hub-intro p {
+      font-size: 13.5px;
+      color: var(--text-sub);
+    }
+
+    .hub-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .filter-pill {
+      padding: 9px 15px;
+      border-radius: 999px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      color: var(--text-sub);
+      font-size: 13px;
+      font-weight: 700;
+      min-height: 38px;
+    }
+
+    .filter-pill:hover {
+      border-color: var(--border-strong);
+      color: var(--text-main);
+    }
+
+    .filter-pill.active {
+      background: var(--dit-cyan);
+      border-color: var(--dit-cyan);
+      color: #090b0f;
+      font-weight: 800;
+    }
+
+    .search-input {
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 9px 14px;
+      font-size: 14px;
+      min-width: 280px;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--sony-orange);
+    }
+
+    .cam-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 16px;
+    }
+
+    .cam-card {
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .cam-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--sony-orange);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    .cam-card.is-selected {
+      border-color: var(--ok-green);
+      box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.35);
+    }
+
+    .cam-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .cat-tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 9px;
+      border-radius: 6px;
+      text-transform: uppercase;
+    }
+
+    .cat-fx {
+      background: var(--dit-cyan-bg);
+      color: var(--dit-cyan);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    .cat-cinealta {
+      background: var(--sony-orange-bg);
+      color: #ff9c54;
+      border: 1px solid rgba(255, 107, 0, 0.4);
+    }
+
+    .cat-alpha {
+      background: var(--warn-amber-bg);
+      color: #fcd34d;
+      border: 1px solid rgba(245, 158, 11, 0.4);
+    }
+
+    .menu-type-tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    .cam-card-name {
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .cam-dit-note {
+      font-size: 12.5px;
+      color: #fed7aa;
+      background: rgba(255, 107, 0, 0.1);
+      border-left: 3px solid var(--sony-orange);
+      padding: 7px 10px;
+      border-radius: 6px;
+    }
+
+    .spec-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      flex: 1;
+    }
+
+    .spec-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg-card);
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 12.5px;
+    }
+
+    .spec-line .k {
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .spec-line .v {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--text-main);
+      text-align: right;
+    }
+
+    .btn-select-cam {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      background: var(--sony-orange);
+      color: #090b0f;
+      font-size: 14px;
+      font-weight: 800;
+      min-height: 44px;
+    }
+
+    .btn-select-cam:hover {
+      background: var(--sony-orange-hover);
+    }
+
+    /* ==========================================================================
+       5. TAB 2: QUICK DIT & LIVE MONITOR + FILE NAMING (A001_C001)
+       ========================================================================== */
+    .quick-dit-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 1080px) {
+      .quick-dit-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .monitor-column {
+      position: sticky;
+      top: 118px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    @media (max-width: 1080px) {
+      .monitor-column {
+        position: static;
+      }
+    }
+
+    .monitor-frame {
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-xl);
+      padding: 14px;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45);
+    }
+
+    .monitor-top-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-size: 12.5px;
+    }
+
+    .rec-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--font-mono);
+      font-weight: 800;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+    }
+
+    .rec-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--ok-green);
+    }
+
+    .rec-dot.is-rec {
+      background: var(--err-red);
+      box-shadow: 0 0 10px var(--err-red);
+      animation: pulseRec 1s infinite;
+    }
+
+    @keyframes pulseRec {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.25; }
+    }
+
+    .canvas-shell {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #05070a;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 2px solid #263145;
+    }
+
+    .canvas-shell.is-rec {
+      border-color: var(--err-red);
+    }
+
+    #live-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .vf-hud-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 9px 11px;
+    }
+
+    .vf-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .vf-tag {
+      background: rgba(8, 11, 16, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #f8fafc;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 5px;
+    }
+
+    .vf-tag span {
+      color: #94a3b8;
+      font-weight: 500;
+      margin-right: 4px;
+    }
+
+    .fc-legend-card {
+      position: absolute;
+      top: 42px;
+      right: 11px;
+      background: rgba(8, 11, 16, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 7px;
+      padding: 6px 9px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      pointer-events: none;
+    }
+
+    .fc-box {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      margin-right: 6px;
+      vertical-align: middle;
+    }
+
+    .monitor-toggles-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 12px;
+    }
+
+    .scope-pill {
+      padding: 8px 12px;
+      border-radius: var(--radius-md);
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
+      color: var(--text-sub);
+      font-size: 12.5px;
+      font-weight: 700;
+      min-height: 38px;
+    }
+
+    .scope-pill:hover {
+      border-color: var(--border-strong);
+      color: var(--text-main);
+    }
+
+    .scope-pill.active {
+      background: var(--dit-cyan-bg);
+      border-color: var(--dit-cyan);
+      color: var(--dit-cyan);
+    }
+
+    .scope-pill.rec-pill {
+      background: var(--err-red-bg);
+      border-color: rgba(239, 68, 68, 0.5);
+      color: #fca5a5;
+    }
+
+    .scope-pill.rec-pill.active {
+      background: var(--err-red);
+      border-color: var(--err-red);
+      color: #fff;
+    }
+
+    .dit-insight-card {
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-xl);
+      padding: 15px 17px;
+    }
+
+    .dit-insight-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .dit-insight-head h3 {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--dit-cyan);
+    }
+
+    .insight-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .insight-item {
+      padding: 9px 12px;
+      border-radius: var(--radius-md);
+      font-size: 13.5px;
+      font-weight: 600;
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+    }
+
+    .insight-ok {
+      background: var(--ok-green-bg);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      color: #bbf7d0;
+    }
+
+    .insight-warn {
+      background: var(--warn-amber-bg);
+      border: 1px solid rgba(245, 158, 11, 0.42);
+      color: #fde68a;
+    }
+
+    .insight-err {
+      background: var(--err-red-bg);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #fecaca;
+    }
+
+    .quick-controls-col {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .quick-presets-bar {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 12px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .preset-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .preset-btn {
+      padding: 7px 11px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      font-weight: 700;
+      min-height: 36px;
+    }
+
+    .preset-btn:hover {
+      border-color: var(--sony-orange);
+      background: var(--bg-card-hover);
+    }
+
+    .file-naming-card {
+      background: var(--bg-surface);
+      border: 1.5px solid rgba(56, 189, 248, 0.42);
+      border-radius: var(--radius-xl);
+      padding: 15px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .file-naming-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .clip-preview-badge {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 900;
+      color: #090b0f;
+      background: var(--dit-cyan);
+      padding: 4px 12px;
+      border-radius: var(--radius-sm);
+    }
+
+    .file-fields-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    @media (max-width: 640px) {
+      .file-fields-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field-box {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field-box label {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .field-input {
+      background: var(--bg-input);
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      font-family: var(--font-mono);
+      font-size: 13.5px;
+      font-weight: 700;
+      outline: none;
+    }
+
+    .field-input:focus {
+      border-color: var(--sony-orange);
+    }
+
+    .file-actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .q-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .q-card-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .q-card-title {
+      font-size: 15.5px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .q-val-badge {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--sony-orange);
+      background: var(--sony-orange-bg);
+      border: 1px solid rgba(255, 107, 0, 0.38);
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+
+    .q-sub-label {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    .opt-pills-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .q-pill {
+      padding: 8px 13px;
+      border-radius: var(--radius-md);
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
+      color: var(--text-sub);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      min-height: 38px;
+    }
+
+    .q-pill:hover {
+      border-color: var(--border-strong);
+      color: var(--text-main);
+      background: var(--bg-card-hover);
+    }
+
+    .q-pill.active {
+      background: var(--sony-orange);
+      border-color: var(--sony-orange);
+      color: #090b0f;
+      font-weight: 800;
+    }
+
+    .q-pill.cyan-active {
+      background: var(--dit-cyan);
+      border-color: var(--dit-cyan);
+      color: #090b0f;
+      font-weight: 800;
+    }
+
+    .stepper-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .step-btn {
+      width: 42px;
+      height: 38px;
+      border-radius: var(--radius-md);
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-strong);
+      font-size: 17px;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+    }
+
+    .step-btn:hover {
+      border-color: var(--sony-orange);
+      background: var(--bg-card-hover);
+    }
+
+    .wb-slider {
+      flex: 1;
+      accent-color: var(--sony-orange);
+      height: 8px;
+      cursor: pointer;
+    }
+
+    .menu-path-jump {
+      align-self: flex-start;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--dit-cyan);
+      background: var(--dit-cyan-bg);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 6px 11px;
+      border-radius: var(--radius-sm);
+      margin-top: 2px;
+    }
+
+    .menu-path-jump:hover {
+      background: rgba(56, 189, 248, 0.24);
+    }
+
+    .nd-notice-box {
+      background: var(--bg-card);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      font-size: 13px;
+      color: var(--text-sub);
+    }
+
+    .storage-summary-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px;
+    }
+
+    @media (max-width: 540px) {
+      .storage-summary-strip {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .st-metric .k {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .st-metric .v {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--dit-cyan);
+    }
+
+    /* ==========================================================================
+       6. TAB 3: DIT CORE MENU SIMULATOR (EXPLICIT PAGE / SECTION INDICATORS)
+       ========================================================================== */
+    .real-menu-wrapper {
+      max-width: 1340px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .menu-helper-bar {
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-xl);
+      padding: 15px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .helper-info {
+      flex: 1;
+      min-width: 260px;
+    }
+
+    .helper-breadcrumb {
+      font-family: var(--font-mono);
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--sony-orange);
+      margin-bottom: 4px;
+    }
+
+    .helper-thai-desc {
+      font-size: 13.5px;
+      color: var(--text-sub);
+    }
+
+    .helper-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-back-quick {
+      padding: 10px 15px;
+      border-radius: var(--radius-md);
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-strong);
+      font-size: 13.5px;
+      font-weight: 800;
+      min-height: 42px;
+    }
+
+    .btn-back-quick:hover {
+      border-color: var(--sony-orange);
+    }
+
+    .dpad-mini-bar {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      padding: 5px 8px;
+      border-radius: var(--radius-md);
+    }
+
+    .dp-key {
+      min-width: 36px;
+      height: 34px;
+      padding: 0 8px;
+      border-radius: 6px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .dp-key:hover {
+      border-color: var(--dit-cyan);
+    }
+
+    .dp-key.ok {
+      background: var(--sony-orange);
+      border-color: var(--sony-orange);
+      color: #090b0f;
+    }
+
+    .camera-osd-chassis {
+      background: #07090d;
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+      min-height: 520px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .osd-screen-header {
+      background: #0d1117;
+      border-bottom: 2px solid var(--sony-orange);
+      padding: 13px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .osd-screen-title {
+      font-family: var(--font-mono);
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .osd-submode-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .osd-subtab {
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 800;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-sub);
+    }
+
+    .osd-subtab.active {
+      background: var(--dit-cyan);
+      border-color: var(--dit-cyan);
+      color: #090b0f;
+    }
+
+    .osd-quick-jump-strip {
+      background: #0f141e;
+      border-bottom: 1px solid var(--border);
+      padding: 9px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .osd-quick-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-muted);
+      margin-right: 4px;
+    }
+
+    .osd-jump-chip {
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-sub);
+    }
+
+    .osd-jump-chip:hover {
+      border-color: var(--dit-cyan);
+      color: var(--dit-cyan);
+      background: var(--dit-cyan-bg);
+    }
+
+    .osd-screen-body {
+      flex: 1;
+      display: flex;
+      min-height: 430px;
+    }
+
+    @media (max-width: 820px) {
+      .osd-screen-body {
+        flex-direction: column;
+      }
+    }
+
+    .osd-col-cats {
+      width: 225px;
+      background: #0c1017;
+      border-right: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    @media (max-width: 820px) {
+      .osd-col-cats {
+        width: 100%;
+        display: flex;
+        overflow-x: auto;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+    }
+
+    .osd-cat-btn {
+      width: 100%;
+      text-align: left;
+      padding: 13px 16px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-muted);
+      border-left: 4px solid transparent;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+      white-space: nowrap;
+    }
+
+    .osd-cat-btn:hover {
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .osd-cat-btn.active {
+      background: var(--dit-cyan-bg);
+      color: var(--dit-cyan);
+      border-left-color: var(--sony-orange);
+      font-weight: 800;
+    }
+
+    .osd-col-items {
+      flex: 1;
+      padding: 14px 16px;
+      border-right: 1px solid var(--border);
+      overflow-y: auto;
+    }
+
+    .osd-col-values {
+      width: 320px;
+      background: #0b0e14;
+      padding: 16px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    @media (max-width: 820px) {
+      .osd-col-values {
+        width: 100%;
+        border-top: 1px solid var(--border);
+      }
+    }
+
+    .val-inspector-hint {
+      font-size: 12.5px;
+      color: var(--text-sub);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 9px 11px;
+      margin-bottom: 4px;
+    }
+
+    .vtab-rail {
+      width: 190px;
+      background: #0b0e14;
+      border-right: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    @media (max-width: 820px) {
+      .vtab-rail {
+        width: 100%;
+        display: flex;
+        overflow-x: auto;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+    }
+
+    .vtab-item {
+      width: 100%;
+      text-align: left;
+      padding: 13px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-sub);
+      border-left: 5px solid transparent;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      white-space: nowrap;
+    }
+
+    .vtab-item.active {
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      font-weight: 800;
+    }
+
+    .vsub-rail {
+      width: 220px;
+      background: #10151f;
+      border-right: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    @media (max-width: 820px) {
+      .vsub-rail {
+        width: 100%;
+        display: flex;
+        overflow-x: auto;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+    }
+
+    .vsub-item {
+      width: 100%;
+      text-align: left;
+      padding: 12px 14px;
+      font-size: 13.5px;
+      color: var(--text-muted);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+      white-space: nowrap;
+    }
+
+    .vsub-item.active {
+      background: var(--sony-orange-bg);
+      color: #ff9d57;
+      font-weight: 800;
+    }
+
+    .htab-strip {
+      display: flex;
+      background: #0c0f16;
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+    }
+
+    .htab-item {
+      flex: 1;
+      min-width: 125px;
+      padding: 12px 10px;
+      font-size: 13.5px;
+      font-weight: 800;
+      text-align: center;
+      color: var(--text-sub);
+      border-bottom: 4px solid transparent;
+      border-right: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .htab-item.active {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .hpage-bar {
+      background: #131924;
+      border-bottom: 1px solid var(--border);
+      padding: 9px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .hpage-pill {
+      padding: 5px 11px;
+      border-radius: 6px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    .hpage-pill.active {
+      background: var(--sony-orange);
+      border-color: var(--sony-orange);
+      color: #090b0f;
+      font-weight: 800;
+    }
+
+    .menu-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px 15px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid transparent;
+      margin-bottom: 7px;
+      cursor: pointer;
+      font-size: 14.5px;
+    }
+
+    .menu-row:hover {
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .menu-row.focused {
+      background: rgba(255, 107, 0, 0.18);
+      border-color: var(--sony-orange);
+    }
+
+    .menu-row.highlight-pulse {
+      box-shadow: 0 0 0 2px var(--dit-cyan), 0 0 20px rgba(56, 189, 248, 0.45);
+      border-color: var(--dit-cyan);
+    }
+
+    .menu-row-val {
+      font-family: var(--font-mono);
+      font-weight: 800;
+      color: #ff9d57;
+      text-align: right;
+    }
+
+    .osd-val-btn {
+      width: 100%;
+      text-align: left;
+      padding: 11px 14px;
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-size: 13.5px;
+      font-weight: 700;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      color: var(--text-main);
+    }
+
+    .osd-val-btn:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--dit-cyan);
+    }
+
+    .osd-val-btn.selected {
+      background: var(--sony-orange);
+      border-color: var(--sony-orange);
+      color: #090b0f;
+      font-weight: 800;
+    }
+
+    .inline-drawer {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      padding: 11px 13px;
+      margin: -3px 0 9px;
+      background: #0d121b;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      border-radius: var(--radius-md);
+    }
+
+    .inline-drawer .osd-val-btn {
+      width: auto;
+    }
+
+    .status-screen-grid {
+      flex: 1;
+      padding: 18px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    @media (max-width: 780px) {
+      .status-screen-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .status-panel-box {
+      background: #101520;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
+    }
+
+    .status-panel-box h4 {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--dit-cyan);
+      margin-bottom: 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .status-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 9px;
+      border-radius: 6px;
+      font-size: 13.5px;
+      cursor: pointer;
+    }
+
+    .status-line:hover {
+      background: var(--sony-orange-bg);
+    }
+
+    .status-line span:first-child {
+      color: var(--text-muted);
+    }
+
+    .status-line span:last-child {
+      font-family: var(--font-mono);
+      font-weight: 800;
+      color: var(--text-main);
+      text-align: right;
+    }
+
+    .osd-screen-footer {
+      background: #0d1117;
+      border-top: 1px solid var(--border);
+      padding: 9px 18px;
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* ==========================================================================
+       7. TAB 4: MENU FINDER, DIT DRILL & DIT REPORT
+       ========================================================================== */
+    .tab4-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 1040px) {
+      .tab4-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel-box {
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .panel-box h2 {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .finder-search-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .finder-input {
+      flex: 1;
+      background: var(--bg-input);
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 11px 14px;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .finder-input:focus {
+      border-color: var(--sony-orange);
+    }
+
+    .topic-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 8px;
+    }
+
+    .topic-btn {
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
+      color: var(--text-sub);
+      font-size: 13px;
+      font-weight: 700;
+      text-align: left;
+      min-height: 42px;
+    }
+
+    .topic-btn:hover {
+      border-color: var(--sony-orange);
+      color: var(--text-main);
+    }
+
+    .topic-btn.active {
+      background: var(--sony-orange);
+      border-color: var(--sony-orange);
+      color: #090b0f;
+      font-weight: 800;
+    }
+
+    .answer-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .answer-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--sony-orange);
+    }
+
+    .path-highlight {
+      background: var(--bg-input);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      border-radius: var(--radius-md);
+      padding: 10px 13px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--dit-cyan);
+    }
+
+    .steps-ol {
+      padding-left: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 13.5px;
+      color: var(--text-sub);
+    }
+
+    .tip-callout {
+      background: var(--sony-orange-bg);
+      border: 1px solid rgba(255, 107, 0, 0.35);
+      border-radius: var(--radius-md);
+      padding: 10px 13px;
+      font-size: 13.5px;
+      color: #fed7aa;
+    }
+
+    .btn-jump-menu {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, var(--sony-orange), #e05200);
+      color: #090b0f;
+      font-size: 14px;
+      font-weight: 900;
+      min-height: 44px;
+    }
+
+    .btn-jump-menu:hover {
+      background: linear-gradient(135deg, var(--sony-orange-hover), var(--sony-orange));
+    }
+
+    .drill-card {
+      background: var(--bg-card);
+      border: 1.5px solid rgba(56, 189, 248, 0.4);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .drill-header-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .drill-score-pill {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--ok-green);
+      background: var(--ok-green-bg);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .drill-req-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .drill-req-item {
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .drill-req-item.met {
+      background: var(--ok-green-bg);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      color: #bbf7d0;
+    }
+
+    .drill-req-item.unmet {
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      color: var(--text-sub);
+    }
+
+    .drill-actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .checklist-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .chk-row {
+      padding: 10px 13px;
+      border-radius: var(--radius-md);
+      font-size: 13.5px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .chk-pass {
+      background: var(--ok-green-bg);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+    }
+
+    .chk-warn {
+      background: var(--warn-amber-bg);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+    }
+
+    .chk-badge {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 5px;
+      flex-shrink: 0;
+    }
+
+    .chk-pass .chk-badge {
+      background: rgba(34, 197, 94, 0.25);
+      color: #86efac;
+    }
+
+    .chk-warn .chk-badge {
+      background: rgba(245, 158, 11, 0.25);
+      color: #fde047;
+    }
+
+    .report-summary-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .report-summary-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .report-summary-table td:first-child {
+      color: var(--text-muted);
+      width: 42%;
+    }
+
+    .report-summary-table td:last-child {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .export-actions-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    @media (max-width: 520px) {
+      .export-actions-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .export-btn {
+      padding: 11px 12px;
+      border-radius: var(--radius-md);
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-strong);
+      font-size: 13px;
+      font-weight: 800;
+      min-height: 42px;
+    }
+
+    .export-btn:hover {
+      border-color: var(--dit-cyan);
+      background: var(--bg-card-hover);
+    }
+
+    .export-btn.primary {
+      background: var(--dit-cyan);
+      border-color: var(--dit-cyan);
+      color: #090b0f;
+    }
+
+    .toast-bar {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #1c2433;
+      color: #fff;
+      border: 1.5px solid var(--sony-orange);
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 120;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+    }
+
+    .toast-bar.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ========================================================================
+       TOP HEADER BAR & 4 CLEAR NAVIGATION TABS
+       ======================================================================== -->
+  <header class="app-header">
+    <div class="header-top-row">
+      <div class="brand-group">
+        <span class="brand-badge">SONY CINEMA LINE &bull; DIT ASSISTANT</span>
+        <span class="brand-title">ระบบผู้ช่วยตั้งค่ากล้องภาพยนตร์ &amp; จำลองเมนู DIT</span>
+      </div>
+
+      <div class="header-right-group">
+        <button id="open-portal-btn" class="portal-btn" type="button">
+          <span>🌐</span>
+          <span>Sony Cine Portal</span>
+        </button>
+
+        <button id="active-cam-pill" class="active-cam-pill" type="button" title="คลิกเพื่อเปลี่ยนรุ่นกล้อง">
+          <span class="cam-dot"></span>
+          <strong id="hdr-cam-name" style="color:var(--sony-orange);">Sony ILME-FX5</strong>
+          <span style="color:var(--border-strong);">|</span>
+          <span id="hdr-cam-specs" class="mono" style="font-size:12px;color:var(--text-sub);">FF 4K &bull; Dual ISO 800/12800</span>
+          <span style="font-size:11.5px;color:var(--dit-cyan);font-weight:700;">เปลี่ยนกล้อง ▾</span>
+        </button>
+      </div>
+    </div>
+
+    <nav class="nav-tabs-bar" aria-label="Main Simulator Tabs">
+      <button class="main-nav-tab active" data-tab="1" type="button">
+        <span>🎬</span>
+        <span>1. เลือกกล้อง (Cameras)</span>
+      </button>
+      <button class="main-nav-tab" data-tab="2" type="button">
+        <span>🎛️</span>
+        <span>2. ตั้งค่าไว &amp; มอนิเตอร์ (Quick DIT &amp; Monitor)</span>
+      </button>
+      <button class="main-nav-tab" data-tab="3" type="button">
+        <span>🖥️</span>
+        <span>3. เมนูกล้องจริง (Real Camera Menu)</span>
+      </button>
+      <button class="main-nav-tab" data-tab="4" type="button">
+        <span>🧭</span>
+        <span>4. ค้นหาตำแหน่ง &amp; รายงาน (Menu Finder &amp; Report)</span>
+      </button>
+    </nav>
+  </header>
+
+  <!-- ========================================================================
+       SONY CINE PORTAL LAUNCHER MODAL
+       ======================================================================== -->
+  <div id="portal-backdrop" class="portal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="portal-title">
+    <div class="portal-modal">
+      <div class="portal-head">
+        <div>
+          <div class="mono" style="font-size:11.5px;color:var(--dit-cyan);font-weight:800;">SONY CINEMATOGRAPHY MENU SIMULATORS PORTAL</div>
+          <h2 id="portal-title" style="font-size:19px;font-weight:800;">เลือกเข้าตัวจำลองกล้องตระกูล Flagship หรือเปิดรายการกล้องทั้ง 12 รุ่น</h2>
+        </div>
+        <button id="close-portal-btn" class="portal-close" type="button">✕ ปิดหน้าต่าง</button>
+      </div>
+
+      <p style="font-size:13.5px;color:var(--text-sub);">
+        จำลองหน้าเริ่มต้นสไตล์ Sony Cinematography Simulators สำหรับกลุ่มกล้องเรือธง และเชื่อมต่อไปยังหน้าตั้งค่าไว หน้า DIT Core Menu และหน้าฝึกโจทย์ DIT Drill ได้ทันที
+      </p>
+
+      <div id="portal-flagship-grid" class="flagship-grid"></div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       TAB 1: CAMERA SELECTION HUB
+       ======================================================================== -->
+  <section id="tab-1" class="tab-container">
+    <div class="hub-intro">
+      <div>
+        <h1>เลือกกล้อง Sony Cinema Line &amp; Alpha (ครบทั้ง 12 รุ่น)</h1>
+        <p>
+          เลือกกล้องที่ต้องการใช้งานด้านล่าง ระบบจะโหลดค่ามาตรฐานงาน DIT ของกล้องรุ่นนั้นและพาเข้าสู่หน้า
+          <strong>"2. ตั้งค่าไว &amp; มอนิเตอร์"</strong> ให้อัตโนมัติทันที (รวมตระกูล FX ครบชุดทั้ง FX9, FX6, FX5, FS5 II, FX3, FX30)
+        </p>
+      </div>
+      <button id="hub-open-portal-btn" class="portal-btn" type="button">
+        <span>🌐</span>
+        <span>เปิดหน้า Cine Portal (4 รุ่นหลัก)</span>
+      </button>
+    </div>
+
+    <div class="hub-controls">
+      <div id="hub-filter-pills" class="filter-pills"></div>
+      <input
+        id="hub-search-input"
+        class="search-input"
+        type="text"
+        placeholder="ค้นหารุ่นกล้อง เช่น FX5, FX6, FX3, FS5 II, VENICE, BURANO..."
+        autocomplete="off"
+      />
+    </div>
+
+    <div id="cam-cards-grid" class="cam-cards-grid"></div>
+  </section>
+
+  <!-- ========================================================================
+       TAB 2: QUICK DIT & LIVE MONITOR + FILE NAME (A001_C001)
+       ======================================================================== -->
+  <section id="tab-2" class="tab-container hidden">
+    <div class="quick-dit-grid">
+      <div class="monitor-column">
+        <div class="monitor-frame">
+          <div class="monitor-top-meta">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+              <span class="rec-badge">
+                <span id="mon-rec-dot" class="rec-dot"></span>
+                <span id="mon-rec-text">STBY</span>
+              </span>
+              <span id="mon-cam-label" class="mono" style="font-weight:800;color:var(--text-main);"></span>
+              <span id="mon-clip-label" class="mono" style="font-weight:800;color:var(--sony-orange);">A001_C001</span>
+            </div>
+            <span id="mon-tc-label" class="mono" style="color:var(--dit-cyan);font-weight:800;">TC 01:12:45:08</span>
+          </div>
+
+          <div id="canvas-shell" class="canvas-shell">
+            <canvas id="live-canvas"></canvas>
+
+            <div id="fc-legend-card" class="fc-legend-card hidden">
+              <div><span class="fc-box" style="background:#ef4444;"></span>&gt;93% Clip (สว่างทะลุ)</div>
+              <div><span class="fc-box" style="background:#eab308;"></span>80–93% High</div>
+              <div><span class="fc-box" style="background:#f472b6;"></span>52–62% Skin Tone</div>
+              <div><span class="fc-box" style="background:#22c55e;"></span>42–48% Mid Gray 18%</div>
+              <div><span class="fc-box" style="background:#3b82f6;"></span>&lt;16% Shadow</div>
+            </div>
+
+            <div class="vf-hud-overlay">
+              <div id="vf-hud-top" class="vf-bar"></div>
+              <div id="vf-hud-bot" class="vf-bar"></div>
+            </div>
+          </div>
+
+          <div class="monitor-toggles-row">
+            <button id="tgl-lut" class="scope-pill active" type="button">🎨 LUT: s709</button>
+            <button id="tgl-fc" class="scope-pill" type="button">🌈 False Color</button>
+            <button id="tgl-zebra" class="scope-pill" type="button">🦓 Zebra (70%)</button>
+            <button id="tgl-guide" class="scope-pill active" type="button">📐 Frame Guide</button>
+            <button id="tgl-wave" class="scope-pill active" type="button">📈 Waveform</button>
+            <button id="tgl-rec" class="scope-pill rec-pill" type="button">● REC / Timecode Run</button>
+          </div>
+        </div>
+
+        <div class="dit-insight-card">
+          <div class="dit-insight-head">
+            <h3>🤖 ผู้ช่วย DIT อัจฉริยะ (Live DIT Insight)</h3>
+            <span class="mono" style="font-size:11px;color:var(--text-muted);">วิเคราะห์ค่ากล้องอัตโนมัติ</span>
+          </div>
+          <div id="dit-insight-list" class="insight-list"></div>
+        </div>
+      </div>
+
+      <div class="quick-controls-col">
+        <div class="quick-presets-bar">
+          <span style="font-size:13px;font-weight:800;color:var(--text-sub);">⚡ สูตรตั้งค่าด่วนหน้ากอง:</span>
+          <div class="preset-btns">
+            <button class="preset-btn" data-preset="daylight24" type="button">☀️ Daylight 24fps</button>
+            <button class="preset-btn" data-preset="lowlight" type="button">🌙 Low-Light Dual ISO</button>
+            <button class="preset-btn" data-preset="slowmo120" type="button">⚡ 120fps Slow-Mo</button>
+            <button class="preset-btn" data-preset="reset" type="button">↺ รีเซ็ตค่าเริ่มต้น</button>
+          </div>
+        </div>
+
+        <div class="file-naming-card">
+          <div class="file-naming-top">
+            <div>
+              <div style="font-size:15px;font-weight:800;color:var(--dit-cyan);">🏷️ ตั้งค่าชื่อไฟล์ &amp; รัน Reel / Clip (File Naming)</div>
+              <div style="font-size:12px;color:var(--text-muted);">ควบคุม Camera ID, Reel Name และเลข Clip สำหรับงาน DIT Offload</div>
+            </div>
+            <span id="q-clip-preview" class="clip-preview-badge">A001_C001</span>
+          </div>
+
+          <div class="file-fields-grid">
+            <div class="field-box">
+              <label for="q-cam-id-input">Camera ID (A / B / C)</label>
+              <input id="q-cam-id-input" class="field-input" type="text" maxlength="4" value="A" />
+            </div>
+            <div class="field-box">
+              <label for="q-reel-num-input">Reel / Roll No. (001–999)</label>
+              <input id="q-reel-num-input" class="field-input" type="number" min="1" max="999" value="1" />
+            </div>
+            <div class="field-box">
+              <label for="q-clip-num-input">Clip No. (001–999)</label>
+              <input id="q-clip-num-input" class="field-input" type="number" min="1" max="999" value="1" />
+            </div>
+          </div>
+
+          <div class="file-actions-row">
+            <div style="display:flex;flex-wrap:wrap;gap:6px;">
+              <button id="q-next-clip-btn" class="preset-btn" type="button">+ เทคถัดไป (Next Clip)</button>
+              <button id="q-next-reel-btn" class="preset-btn" type="button">++ ขึ้น Reel ใหม่ (C001)</button>
+              <button id="q-reset-a001-btn" class="preset-btn" type="button" style="border-color:rgba(56,189,248,0.5);color:var(--dit-cyan);">↺ รีเซ็ตเป็น A001_C001</button>
+            </div>
+            <button type="button" class="menu-path-jump" data-jump-key="mediaAction">
+              📍 เมนู Media / Clip →
+            </button>
+          </div>
+        </div>
+
+        <div id="quick-cards-container" style="display:flex;flex-direction:column;gap:14px;"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       TAB 3: DIT CORE MENU SIMULATOR (EXPLICIT PAGE / SECTION INDICATORS)
+       ======================================================================== -->
+  <section id="tab-3" class="tab-container hidden">
+    <div class="real-menu-wrapper">
+      <div class="menu-helper-bar">
+        <div class="helper-info">
+          <div id="menu-helper-path" class="helper-breadcrumb">DIT CORE MENU &gt; Shooting &gt; ISO / EI</div>
+          <div id="menu-helper-desc" class="helper-thai-desc">
+            จำลองโครงสร้างหมวดหลักสำหรับงาน DIT (ไม่ใช่เมนูทั้งหมดของกล้องจริงทุกหน้า) — ระบุหน้า/หมวดชัดเจน พร้อมซิงค์ชื่อไฟล์และมอนิเตอร์
+          </div>
+        </div>
+
+        <div class="helper-actions">
+          <button id="m3-reset-a001-btn" class="btn-back-quick" type="button" style="border-color:rgba(56,189,248,0.5);color:var(--dit-cyan);">
+            ↺ รัน A001_C001
+          </button>
+          <div class="dpad-mini-bar" title="ใช้ปุ่มลูกศรบนคีย์บอร์ด ↑ ↓ ← → Enter Esc ได้เช่นกัน">
+            <button class="dp-key" data-nav="up" type="button">▲</button>
+            <button class="dp-key" data-nav="down" type="button">▼</button>
+            <button class="dp-key" data-nav="left" type="button">◄</button>
+            <button class="dp-key" data-nav="right" type="button">►</button>
+            <button class="dp-key ok" data-nav="set" type="button">SET</button>
+          </div>
+          <button id="btn-back-to-quick" class="btn-back-quick" type="button">← กลับหน้าตั้งค่าไว (Quick DIT)</button>
+        </div>
+      </div>
+
+      <div id="real-camera-screen" class="camera-osd-chassis"></div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       TAB 4: MENU FINDER, ON-SET DIT DRILL & DIT REPORT
+       ======================================================================== -->
+  <section id="tab-4" class="tab-container hidden">
+    <div class="tab4-grid">
+      <div style="display:flex;flex-direction:column;gap:18px;">
+        <div class="panel-box">
+          <h2>🧭 ถามตำแหน่งเมนูทันใจ (Express Menu Path Finder)</h2>
+          <p style="font-size:13.5px;color:var(--text-muted);">
+            พิมพ์คำที่ต้องการค้นหาเป็นภาษาไทยหรืออังกฤษ หรือกดปุ่มหมวดหมู่ด้านล่างเพื่อดูตำแหน่งเมนูที่ถูกต้องสำหรับ <strong id="finder-cam-name" style="color:var(--sony-orange);"></strong>
+          </p>
+
+          <div class="finder-search-row">
+            <input
+              id="finder-search-input"
+              class="finder-input"
+              type="text"
+              placeholder="พิมพ์คำค้นหา เช่น fps, เฟรมเรต, iso, slog, picture profile, shutter, nd, timecode, lut, zebra, format, audio, file..."
+              autocomplete="off"
+            />
+            <button id="finder-clear-btn" class="preset-btn" type="button">ล้างคำค้น</button>
+          </div>
+
+          <div id="finder-topic-grid" class="topic-grid"></div>
+          <div id="finder-answer-area"></div>
+        </div>
+
+        <div class="panel-box">
+          <div class="drill-header-row">
+            <h2>🎯 โหมดฝึกโจทย์หน้ากอง (On-Set DIT Drill)</h2>
+            <span id="drill-score-badge" class="drill-score-pill">ผ่านแล้ว 0 / 5 โจทย์</span>
+          </div>
+          <p style="font-size:13.5px;color:var(--text-muted);">
+            ฝึกตั้งค่ากล้องให้ตรงตามบรีฟหน้ากองจริง คุณสามารถปรับค่าในหน้าตั้งค่าไวหรือหน้าเมนูแล้วกดตรวจเช็กเงื่อนไขได้ทันที
+          </p>
+
+          <div id="drill-scenario-box" class="drill-card"></div>
+        </div>
+      </div>
+
+      <div class="panel-box">
+        <h2>📋 เช็กลิสต์ก่อนถ่าย &amp; รายงานกล้อง (Pre-Flight Check &amp; Camera Report)</h2>
+        <div id="preflight-checklist" class="checklist-stack"></div>
+
+        <div style="border-top:1px solid var(--border);padding-top:12px;">
+          <div style="font-size:14px;font-weight:800;margin-bottom:8px;color:var(--dit-cyan);">สรุปการตั้งค่ากล้องปัจจุบัน (Camera Setup Summary)</div>
+          <table id="report-summary-table" class="report-summary-table"></table>
+        </div>
+
+        <div class="export-actions-row">
+          <button id="btn-copy-rep" class="export-btn primary" type="button">📋 คัดลอกรายงาน (Copy)</button>
+          <button id="btn-csv-rep" class="export-btn" type="button">📊 ดาวน์โหลด CSV</button>
+          <button id="btn-json-rep" class="export-btn" type="button">💾 ดาวน์โหลด JSON</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div id="toast-bar" class="toast-bar"></div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ==========================================================================
+     1. COMPLETE 12 SONY CAMERAS DATABASE
+     ========================================================================== */
+  const HUB_FILTERS = [
+    { id: 'all', label: 'ทั้งหมด (12 รุ่น)' },
+    { id: 'fx-all', label: 'ตระกูล FX ครบชุด (6 รุ่น)' },
+    { id: 'cinealta-ptz', label: 'CineAlta & PTZ (5 รุ่น)' },
+    { id: 'alpha', label: 'Alpha (1 รุ่น)' }
+  ];
+
+  const FLAGSHIP_PORTAL_CAMS = [
+    { id: 'venice2_8k', title: 'VENICE 2 (8K)', badge: '8.6K FF', desc: 'Dual Base ISO 800/3200 • X-OCN XT/ST/LT • Internal 8-Stop ND' },
+    { id: 'venice2_6k', title: 'VENICE 2 (6K)', badge: '6K FF', desc: 'Dual Base ISO 500/2500 • X-OCN • Anamorphic / FF Support' },
+    { id: 'venice_6k', title: 'VENICE (6K)', badge: 'CineAlta 6K', desc: 'Dual Base ISO 500/2500 • X-OCN & XAVC-I • Rialto Ready' },
+    { id: 'burano', title: 'BURANO', badge: '8.6K IBIS', desc: 'Dual Base ISO 800/3200 • X-OCN LT & XAVC H/I • Variable ND' }
+  ];
+
+  const CAMERAS = [
+    {
+      id: 'venice2_8k',
+      name: 'Sony VENICE 2 (8K)',
+      short: 'VENICE 2 8K',
+      category: 'cinealta-ptz',
+      catLabel: 'CineAlta Flagship',
+      ditNote: '',
+      sensor: 'Full-Frame 8.6K CMOS (36×24mm)',
+      mount: 'PL / E-Mount',
+      baseIsoLabel: 'Dual Base ISO 800 / 3200',
+      codecsLabel: 'X-OCN XT / ST / LT & ProRes',
+      menuOsLabel: 'DIT Core Menu (Cinema Line OSD)',
+      uiStyle: 'cinema-osd',
+      hasBuiltInNd: true,
+      specs: {
+        baseIsos: [800, 3200],
+        isoOptions: [200, 400, 800, 1250, 1600, 2500, 3200, 6400, 12800],
+        codecs: ['X-OCN XT', 'X-OCN ST', 'X-OCN LT', 'ProRes 4444', 'ProRes 422 HQ'],
+        resolutions: ['8.6K 3:2 Open Gate', '8.2K 17:9 FF', '5.8K 17:9 S35', '4K 17:9'],
+        fpsOptions: [23.98, 24, 25, 29.97, 50, 59.94],
+        sqOptions: ['Off', '48 fps', '60 fps', '90 fps'],
+        shutterMode: 'angle',
+        shutterOptions: ['180.0°', '172.8°', '144.0°', '90.0°', '360.0°'],
+        irisOptions: ['T1.4', 'T2.0', 'T2.8', 'T4.0', 'T5.6', 'T8.0', 'T11'],
+        ndOptions: ['Clear', '0.3 (1 stop)', '0.6 (2 stops)', '1.2 (4 stops)', '1.8 (6 stops)', '2.4 (8 stops)'],
+        gammaOptions: ['S-Log3 / S-Gamut3.Cine', 'S-Log3 / S-Gamut3', 'Rec.709 (800%)'],
+        lutOptions: ['s709', 'Rec.709 (800%)', 'User 3D LUT', 'OFF (Log)'],
+        eiModes: ['Cine EI', 'Cine EI Quick']
+      },
+      defaults: {
+        eiMode: 'Cine EI', baseIso: 800, iso: 800, codec: 'X-OCN ST', resolution: '8.6K 3:2 Open Gate',
+        fps: 23.98, sqFps: 'Off', shutter: '180.0°', iris: 'T2.8', nd: 'Clear', wb: 5600, tint: 0,
+        gamma: 'S-Log3 / S-Gamut3.Cine', lut: 's709', frameGuide: '2.39:1',
+        zebraLevel: '70%', tcMode: 'Free Run', audioCh: '48kHz 24-bit 4Ch', mediaAction: 'AXS Card A (Ready)'
+      }
+    },
+    {
+      id: 'venice2_6k',
+      name: 'Sony VENICE 2 (6K)',
+      short: 'VENICE 2 6K',
+      category: 'cinealta-ptz',
+      catLabel: 'CineAlta Flagship',
+      ditNote: '',
+      sensor: 'Full-Frame 6K CMOS (36×24mm)',
+      mount: 'PL / E-Mount',
+      baseIsoLabel: 'Dual Base ISO 500 / 2500',
+      codecsLabel: 'X-OCN XT / ST / LT & ProRes',
+      menuOsLabel: 'DIT Core Menu (Cinema Line OSD)',
+      uiStyle: 'cinema-osd',
+      hasBuiltInNd: true,
+      specs: {
+        baseIsos: [500, 2500],
+        isoOptions: [250, 500, 800, 1250, 2500, 5000, 10000],
+        codecs: ['X-OCN XT', 'X-OCN ST', 'X-OCN LT', 'ProRes 4444', 'ProRes 422 HQ'],
+        resolutions: ['6K 3:2 Open Gate', '6K 17:9 FF', '4K 4:3 Anamorphic', '4K 17:9'],
+        fpsOptions: [23.98, 24, 25, 29.97, 50, 59.94],
+        sqOptions: ['Off', '48 fps', '60 fps', '120 fps'],
+        shutterMode: 'angle',
+        shutterOptions: ['180.0°', '172.8°', '144.0°', '90.0°', '360.0°'],
+        irisOptions: ['T1.4', 'T2.0', 'T2.8', 'T4.0', 'T5.6', 'T8.0', 'T11'],
+        ndOptions: ['Clear', '0.3 (1 stop)', '0.6 (2 stops)', '1.2 (4 stops)', '1.8 (6 stops)', '2.4 (8 stops)'],
+        gammaOptions: ['S-Log3 / S-Gamut3.Cine', 'S-Log3 / S-Gamut3', 'Rec.709 (800%)'],
+        lutOptions: ['s709', 'Rec.709 (800%)', 'User 3D LUT', 'OFF (Log)'],
+        eiModes: ['Cine EI', 'Cine EI Quick']
+      },
+      defaults: {
+        eiMode: 'Cine EI', baseIso: 500, iso: 500, codec: 'X-OCN ST', resolution: '6K 17:9 FF',
+        fps: 23.98, sqFps: 'Off', shutter: '180.0°', iris: 'T2.8', nd: 'Clear', wb: 5600, tint: 0,
+        gamma: 'S-Log3 / S-Gamut3.Cine', lut: 's709', frameGuide: '2.39:1',
+        zebraLevel: '70%', tcMode: 'Free Run', audioCh: '48kHz 24-bit 4Ch', mediaAction: 'AXS Card A (Ready)'
+      }
+    },
+    {
+      id: 'venice_6k',
+      name: 'Sony VENICE (CineAlta 6K)',
+      short: 'VENICE 6K',
+      category: 'cinealta-ptz',
+      catLabel: 'CineAlta Original',
+      ditNote: '',
+      sensor: 'Full-Frame 6K CMOS (36×24mm)',
+      mount: 'PL / E-Mount',
+      baseIsoLabel: 'Dual Base ISO 500 / 2500',
+      codecsLabel: 'X-OCN & XAVC-I 4K',
+      menuOsLabel: 'DIT Core Menu (Cinema Line OSD)',
+      uiStyle: 'cinema-osd',
+      hasBuiltInNd: true,
+      specs: {
+        baseIsos: [500, 2500],
+        isoOptions: [250, 500, 800, 1250, 2500, 5000],
+        codecs: ['X-OCN XT', 'X-OCN ST', 'X-OCN LT', 'XAVC-I 4K', 'ProRes 422 HQ'],
+        resolutions: ['6K 3:2 (License)', '6K 17:9', '4K 4:3 Anamorphic', '4K 17:9'],
+        fpsOptions: [23.98, 24, 25, 29.97, 50, 59.94],
+        sqOptions: ['Off', '48 fps', '60 fps', '120 fps'],
+        shutterMode: 'angle',
+        shutterOptions: ['180.0°', '172.8°', '144.0°', '90.0°', '360.0°'],
+        irisOptions: ['T1.4', 'T2.0', 'T2.8', 'T4.0', 'T5.6', 'T8.0', 'T11'],
+        ndOptions: ['Clear', '0.3 (1 stop)', '0.6 (2 stops)', '1.2 (4 stops)', '1.8 (6 stops)', '2.4 (8 stops)'],
+        gammaOptions: ['S-Log3 / S-Gamut3.Cine', 'S-Log3 / S-Gamut3', 'Rec.709 (800%)'],
+        lutOptions: ['s709', 'Rec.709 (800%)', 'User 3D LUT', 'OFF (Log)'],
+        eiModes: ['Cine EI']
+      },
+      defaults: {
+        eiMode: 'Cine EI', baseIso: 500, iso: 500, codec: 'X-OCN ST', resolution: '6K 17:9',
+        fps: 23.98, sqFps: 'Off', shutter: '180.0°', iris: 'T2.8', nd: 'Clear', wb: 5600, tint: 0,
+        gamma: 'S-Log3 / S-Gamut3.Cine', lut: 's709', frameGuide: '2.39:1',
+        zebraLevel: '70%', tcMode: 'Free Run', audioCh: '48kHz 24-bit 4Ch', mediaAction: 'AXS Card A (Ready)'
+      }
+    },
+    {
+      id: 'burano',
+      name: 'Sony BURANO',
+      short: 'BURANO',
+      category: 'cinealta-ptz',
+      catLabel: 'CineAlta Compact',
+      ditNote: '',
+      sensor: 'Full-Frame 8.6K IBIS + Fast Hybrid AF',
+      mount: 'PL / E-Mount',
+      baseIsoLabel: 'Dual Base ISO 800 / 3200',
+      codecsLabel: 'X-OCN LT & XAVC H / I',
+      menuOsLabel: 'DIT Core Menu (Cinema Line OSD)',
+      uiStyle: 'cinema-osd',
+      hasBuiltInNd: true,
+      specs: {
+        baseIsos: [800, 3200],
+        isoOptions: [200, 400, 800, 1250, 1600, 3200, 6400, 12800],
+        codecs: ['X-OCN LT 16-bit', 'XAVC H-I HQ 8K', 'XAVC H-I SQ 8K', 'XAVC-I 4K 422 10bit'],
+        resolutions: ['8.6K 16:9 FF', '6K 16:9 FF Crop', '5.8K 17:9 S35', '4K 17:9'],
+        fpsOptions: [23.98, 24, 25, 29.97, 50, 59.94],
+        sqOptions: ['Off', '48 fps', '60 fps', '120 fps'],
+        shutterMode: 'angle',
+        shutterOptions: ['180.0°', '172.8°', '90.0°', '360.0°'],
+        irisOptions: ['T1.4', 'T2.0', 'T2.8', 'T4.0', 'T5.6', 'T8.0', 'T11'],
+        ndOptions: ['Clear', '1/4 (2 stops)', '1/16 (4 stops)', '1/64 (6 stops)', '1/128 (7 stops)', 'Auto ND'],
+        gammaOptions: ['S-Log3 / S-Gamut3.Cine', 'S-Cinetone', 'Rec.709 (800%)'],
+        lutOptions: ['s709', 'Rec.709 (800%)', 'User 3D LUT', 'OFF (Log)'],
+        eiModes: ['Cine EI', 'Cine EI Quick', 'Flexible ISO']
+      },
+      defaults: {
+        eiMode: 'Cine EI', baseIso: 800, iso: 800, codec: 'X-OCN LT 16-bit', resolution: '8.6K 16:9 FF',
+        fps: 23.98, sqFps: 'Off', shutter: '180.0°', iris: 'T2.8', nd: 'Clear', wb: 5600, tint: 0,
+        gamma: 'S-Log3 / S-Gamut3.Cine', lut: 's709', frameGuide: '2.39:1',
+        zebraLevel: '70%', tcMode: 'Free Run', audioCh: '48kHz 24-bit 4Ch', mediaAction: 'CFexpress B Slot A+B'
+      }
+    },
+    {
+      id: 'fx9',
+      name: 'Sony PXW-FX9',
+      short: 'PXW-FX9',
+      category: 'fx-all',
+      catLabel: 'Cinema Line FX',
+      ditNote: '',
+      sensor: 'Full-Frame 6K Oversampled Exmor R',
+      mount: 'E-Mount (Locking)',
+      baseIsoLabel: 'Dual Base ISO 800 / 4000',
+      codecsLabel: 'XAVC-I / XAVC-L / 16-bit RAW',
+      menuOsLabel: 'DIT Core Menu (Cinema Line OSD)',
+      uiStyle: 'cinema-osd',
+      hasBuiltInNd: true,
+      specs: {
+        baseIsos: [800, 4000],
+        isoOptions: [400, 800, 1600, 3200, 4000, 8000, 12800],
+        codecs: ['XAVC-I 422 10bit', 'XAVC-L 422 10bit', '16-bit RAW (XDCA-FX9)'],
+        resolutions: ['4K DCI (4096×2160)', 'UHD (3840×2160)', 'HD (1920×1080)'],
+        fpsOptions: [23.98, 24, 25, 29.97, 50, 59.94],
+        sqOptions: ['Off', '48 fps', '60 fps', '120 fps'],
+        shutterMode: 'angle',
+        shutterOptions: ['180.0°', '172.8°', '90.0°', '360.0°', '1/50s', '1/100s'],
+        irisOptions: ['T1.4', 'T2.0', 'T2.8', 'T4.0', 'T5.6', 'T8.0', 'T11'],
+        ndOptions: ['Clear', '1/4 (2 stops)', '1/16 (4 stops)', '1/64 (6 stops)', '1/128 (7 stops)', 'Auto ND'],
+        gammaOptions: ['S-Log3 / S-Gamut3.Cine', 'S-Cinetone', 'Rec.709 (800%)'],
+        lutOptions: ['s709', 'Rec.709 (800%)', 'User 3D LUT', 'OFF (Log)'],
+        eiModes: ['Cine EI', 'Flexible ISO']
+      },
+      defaults: {
+        eiMode: 'Cine EI', baseIso: 800, iso: 800, codec: 'XAVC-I 422 10bit', resolution: '4K DCI (4096×2160)',
+        fps: 23.98, sqFps: 'Off', shutter: '180.0°', iris: 'T2.8', nd: 'Clear', wb: 5600, tint: 0,
+        gamma: 'S-Log3 / S-Gamut3.Cine', lut: 's709', frameGuide: '16:9',
+        zebraLevel: '70%', tcMode: 'Free Run', audioCh: '48kHz 24-bit 4Ch', mediaAction: 'XQD Slot A+B Simul'
+      }
+    },
+    {
+      id: 'fx6',
+      name: 'Sony ILME-FX6',
+      short: 'ILME-FX6',
+      category: 'fx-all',
+      catLabel: 'Cinema Line FX',
+      ditNote: '',
+      sensor: 'Full-Frame 4K Exmor R (10.2MP)',
+      mount: 'E-Mount',
+      baseIsoLabel: 'Dual Base ISO 800 / 12800',
+      codecsLabel: 'XAVC-I / XAVC-L / 16-bit RAW',
+      menuOsLabel: 'DIT Core Menu (Cinema Line OSD)',
+      uiStyle: 'cinema-osd',
+      hasBuiltInNd: true,
+      specs: {
+        baseIsos: [800, 12800],
+        isoOptions: [400, 800, 1600, 3200, 6400, 12800, 25600],
+        codecs: ['XAVC-I 422 10bit', 'XAVC-L 422 10bit', '16-bit RAW (SDI Out)'],
+        resolutions: ['4K DCI (4096×2160)', 'UHD (3840×2160)', 'HD (1920×1080)'],
+        fpsOptions: [23.98, 24, 25, 29.97, 50, 59.94],
+        sqOptions: ['Off', '48 fps', '60 fps', '120 fps'],
+        shutterMode: 'angle',
+        shutterOptions: ['180.0°', '172.8°', '90.0°', '360.0°', '1/50s', '1/100s'],
+        irisOptions: ['T1.4', 'T2.0', 'T2.8', 'T4.0', 'T5.6', 'T8.0', 'T11'],
+        ndOptions: ['Clear', '1/4 (2 stops)', '1/16 (4 stops)', '1/64 (6 stops)', '1/128 (7 stops)', 'Auto ND'],
+        gammaOptions: ['S-Log3 / S-Gamut3.Cine', 'S-Cinetone', 'Rec.709 (800%)'],
+        lutOptions: ['s709', 'Rec.709 (800%)', 'User 3D LUT', 'OFF (Log)'],
+        eiModes: ['Cine EI', 'Cine EI Quick', 'Flexible ISO']
+      },
+      defaults: {
+        eiMode: 'Cine EI', baseIso: 800, iso: 800, codec: 'XAVC-I 422 10bit', resolution: '4K DCI (4096×2160)',
+        fps: 23.98, sqFps: 'Off', shutter: '180.0°', iris: 'T2.8', nd: 'Clear', wb: 5600, tint: 0,
+        gamma: 'S-Log3 / S-Gamut3.Cine', lut: 's709', frameGuide: '2.39:1',
+        zebraLevel: '70%', tcMode: 'Free Run', audioCh: '48kHz 24-bit 4Ch', mediaAction: 'CFexpress A / SD Slot 1+2'
+      }
+    },
+    {
+      id: 'fx5',
+      name: 'Sony ILME-FX5',
+      short: 'ILME-FX5',
+      category: 'fx-all',
+      catLabel: 'Cinema Line FX Bridge',
+      ditNote: 'รุ่นเชื่อมระหว่าง FX3 กับ FX6 พร้อม Electronic Variable ND และ DIT Core Menu (โน้ตสำหรับงาน DIT: ในสายการผลิตจริง Sony ข้ามเลข 5 จาก FX3 ไป FX6)',
+      sensor: 'Full-Frame 4K Compact Cinema Bridge',
+      mount: 'E-Mount',
+      baseIsoLabel: 'Dual Base ISO 800 / 12800',
+      codecsLabel: 'XAVC S-I / XAVC-I / 16-bit RAW',
+      menuOsLabel: 'DIT Core Menu (Cinema Line OSD)',
+      uiStyle: 'cinema-osd',
+      hasBuiltInNd: true,
+      specs: {
+        baseIsos: [800, 12800],
+        isoOptions: [400, 800, 1600, 3200, 6400, 12800, 25600],
+        codecs: ['XAVC S-I 4K 422 10bit', 'XAVC-I 422 10bit', 'XAVC HS 4K 422 10bit', '16-bit RAW (SDI/HDMI)'],
+        resolutions: ['4K DCI (4096×2160)', 'UHD (3840×2160)', 'HD (1920×1080)'],
+        fpsOptions: [23.98, 24, 25, 29.97, 50, 59.94],
+        sqOptions: ['Off', '48 fps', '60 fps', '120 fps'],
+        shutterMode: 'angle',
+        shutterOptions: ['180.0°', '172.8°', '90.0°', '360.0°', '1/50s', '1/100s'],
+        irisOptions: ['T1.4', 'T2.0', 'T2.8', 'T4.0', 'T5.6', 'T8.0', 'T11'],
+        ndOptions: ['Clear', '1/4 (2 stops)', '1/16 (4 stops)', '1/64 (6 stops)', '1/128 (7 stops)', 'Auto ND'],
+        gammaOptions: ['S-Log3 / S-Gamut3.Cine', 'S-Cinetone', 'Rec.709 (800%)'],
+        lutOptions: ['s709', 'Rec.709 (800%)', 'User 3D LUT', 'OFF (Log)'],
+        eiModes: ['Cine EI', 'Cine EI Quick', 'Flexible ISO']
+      },
+      defaults: {
+        eiMode: 'Cine EI', baseIso: 800, iso: 800, codec: 'XAVC S-I 4K 422 10bit', resolution: '4K DCI (4096×2160)',
+        fps: 23.98, sqFps: 'Off', shutter: '180.0°', iris: 'T2.8', nd: 'Clear', wb: 5600, tint: 0,
+        gamma: 'S-Log3 / S-Gamut3.Cine', lut: 's709', frameGuide: '2.39:1',
+        zebraLevel: '70%', tcMode: 'Free Run', audioCh: '48kHz 24-bit 4Ch', mediaAction: 'CFexpress A / SD Slot 1+2'
+      }
+    },
+    {
+      id: 'fs5ii',
+      name: 'Sony PXW-FS5 II',
+      short: 'PXW-FS5 II',
+      category: 'fx-all',
+      catLabel: 'XDCAM Super 35 (ต้นตระกูล FX)',
+      ditNote: 'รุ่นพี่ต้นตระกูลที่ในกองมักเรียกสลับกับ FX5 • มาพร้อม Electronic Variable ND และ DIT Core Menu แบบ Classic XDCAM FS',
+      sensor: 'Super 35mm Exmor CMOS (4K RAW)',
+      mount: 'E-Mount',
+      baseIsoLabel: 'Base ISO 2000 (S-Log3)',
+      codecsLabel: 'XAVC-L 4K / HD & 12-bit RAW',
+      menuOsLabel: 'DIT Core Menu (Classic XDCAM FS)',
+      uiStyle: 'xdcam-fs5',
+      hasBuiltInNd: true,
+      specs: {
+        baseIsos: [2000],
+        isoOptions: [1000, 2000, 3200, 4000, 6400, 8000, 12800],
+        codecs: ['XAVC-L 4K 100M 8bit', 'XAVC-L HD 50M 422 10bit', '12-bit FS RAW (SDI Out)'],
+        resolutions: ['UHD (3840×2160)', '4K DCI (4096×2160 RAW)', 'HD (1920×1080)'],
+        fpsOptions: [23.98, 24, 25, 29.97, 50, 59.94],
+        sqOptions: ['Off', '48 fps', '60 fps', '120 fps (HD Burst)'],
+        shutterMode: 'angle',
+        shutterOptions: ['180.0°', '172.8°', '90.0°', '360.0°', '1/50s', '1/100s'],
+        irisOptions: ['T1.4', 'T2.0', 'T2.8', 'T4.0', 'T5.6', 'T8.0', 'T11'],
+        ndOptions: ['Clear', '1/4 (2 stops)', '1/16 (4 stops)', '1/64 (6 stops)', '1/128 (7 stops)', 'Auto ND'],
+        gammaOptions: ['S-Log3 / S-Gamut3.Cine', 'S-Cinetone', 'Rec.709 (800%)'],
+        lutOptions: ['s709', 'Rec.709 (800%)', 'OFF (Log)'],
+        eiModes: ['Manual Gain / ISO']
+      },
+      defaults: {
+        eiMode: 'Manual Gain / ISO', baseIso: 2000, iso: 2000, codec: 'XAVC-L 4K 100M 8bit', resolution: 'UHD (3840×2160)',
+        fps: 23.98, sqFps: 'Off', shutter: '180.0°', iris: 'T2.8', nd: 'Clear', wb: 5600, tint: 0,
+        gamma: 'S-Log3 / S-Gamut3.Cine', lut: 's709', frameGuide: '16:9',
+        zebraLevel: '70%', tcMode: 'Rec Run', audioCh: '48kHz 24-bit 2Ch (XLR)', mediaAction: 'SDXC Slot A+B Simul Rec'
+      }
+    },
+    {
+      id: 'fx3',
+      name: 'Sony ILME-FX3',
+      short: 'ILME-FX3',
+      category: 'fx-all',
+      catLabel: 'Cinema Line FX',
+      ditNote: '',
+      sensor: 'Full-Frame 4K Compact (12.1MP)',
+      mount: 'E-Mount',
+      baseIsoLabel: 'Dual Base ISO 800 / 12800',
+      codecsLabel: 'XAVC S-I / S / HS & 16-bit RAW',
+      menuOsLabel: 'DIT Core Menu (Vertical Color Menu)',
+      uiStyle: 'vertical-alpha',
+      hasBuiltInNd: false,
+      specs: {
+        baseIsos: [800, 12800],
+        isoOptions: [400, 800, 1600, 3200, 6400, 12800, 25600],
+        codecs: ['XAVC S-I 4K 422 10bit', 'XAVC HS 4K 422 10bit', 'XAVC S 4K 422 10bit', '16-bit RAW (HDMI)'],
+        resolutions: ['4K DCI (4096×2160)', 'UHD (3840×2160)', 'HD (1920×1080)'],
+        fpsOptions: [23.98, 24, 25, 29.97, 50, 59.94],
+        sqOptions: ['Off', '48 fps', '60 fps', '120 fps'],
+        shutterMode: 'angle',
+        shutterOptions: ['180.0°', '172.8°', '90.0°', '360.0°', '1/50s', '1/100s'],
+        irisOptions: ['T1.4', 'T2.0', 'T2.8', 'T4.0', 'T5.6', 'T8.0', 'T11'],
+        ndOptions: ['Clear (ไม่มี ND หน้าเลนส์)', 'Ext ND 0.6 (2 stops)', 'Ext ND 1.2 (4 stops)', 'Ext ND 1.8 (6 stops)'],
+        gammaOptions: ['S-Log3 / S-Gamut3.Cine', 'S-Cinetone', 'Rec.709 (800%)'],
+        lutOptions: ['s709', 'Rec.709 (800%)', 'User 3D LUT', 'OFF (Log)'],
+        eiModes: ['Cine EI', 'Cine EI Quick', 'Flexible ISO']
+      },
+      defaults: {
+        eiMode: 'Cine EI', baseIso: 800, iso: 800, codec: 'XAVC S-I 4K 422 10bit', resolution: 'UHD (3840×2160)',
+        fps: 23.98, sqFps: 'Off', shutter: '180.0°', iris: 'T2.8', nd: 'Clear (ไม่มี ND หน้าเลนส์)', wb: 5600, tint: 0,
+        gamma: 'S-Log3 / S-Gamut3.Cine', lut: 's709', frameGuide: '16:9',
+        zebraLevel: '70%', tcMode: 'Free Run', audioCh: '48kHz 24-bit 4Ch (XLR Handle)', mediaAction: 'Slot 1+2 Simultaneous'
+      }
+    },
+    {
+      id: 'fx30',
+      name: 'Sony ILME-FX30',
+      short: 'ILME-FX30',
+      category: 'fx-all',
+      catLabel: 'Cinema Line FX',
+      ditNote: '',
+      sensor: 'Super 35mm (APS-C) 4K (20.1MP)',
+      mount: 'E-Mount',
+      baseIsoLabel: 'Dual Base ISO 800 / 2500',
+      codecsLabel: 'XAVC S-I / S / HS & 16-bit RAW',
+      menuOsLabel: 'DIT Core Menu (Vertical Color Menu)',
+      uiStyle: 'vertical-alpha',
+      hasBuiltInNd: false,
+      specs: {
+        baseIsos: [800, 2500],
+        isoOptions: [400, 800, 1250, 2500, 5000, 8000],
+        codecs: ['XAVC S-I 4K 422 10bit', 'XAVC HS 4K 422 10bit', 'XAVC S 4K 422 10bit', '16-bit RAW (HDMI)'],
+        resolutions: ['4K DCI (4096×2160)', 'UHD (3840×2160)', 'HD (1920×1080)'],
+        fpsOptions: [23.98, 24, 25, 29.97, 50, 59.94],
+        sqOptions: ['Off', '48 fps', '60 fps', '120 fps'],
+        shutterMode: 'angle',
+        shutterOptions: ['180.0°', '172.8°', '90.0°', '360.0°', '1/50s', '1/100s'],
+        irisOptions: ['T1.4', 'T2.0', 'T2.8', 'T4.0', 'T5.6', 'T8.0', 'T11'],
+        ndOptions: ['Clear (ไม่มี ND หน้าเลนส์)', 'Ext ND 0.6 (2 stops)', 'Ext ND 1.2 (4 stops)', 'Ext ND 1.8 (6 stops)'],
+        gammaOptions: ['S-Log3 / S-Gamut3.Cine', 'S-Cinetone', 'Rec.709 (800%)'],
+        lutOptions: ['s709', 'Rec.709 (800%)', 'User 3D LUT', 'OFF (Log)'],
+        eiModes: ['Cine EI', 'Cine EI Quick', 'Flexible ISO']
+      },
+      defaults: {
+        eiMode: 'Cine EI', baseIso: 800, iso: 800, codec: 'XAVC S-I 4K 422 10bit', resolution: 'UHD (3840×2160)',
+        fps: 23.98, sqFps: 'Off', shutter: '180.0°', iris: 'T2.8', nd: 'Clear (ไม่มี ND หน้าเลนส์)', wb: 5600, tint: 0,
+        gamma: 'S-Log3 / S-Gamut3.Cine', lut: 's709', frameGuide: '16:9',
+        zebraLevel: '70%', tcMode: 'Free Run', audioCh: '48kHz 24-bit 4Ch (XLR Handle)', mediaAction: 'Slot 1+2 Simultaneous'
+      }
+    },
+    {
+      id: 'fr7',
+      name: 'Sony ILME-FR7',
+      short: 'ILME-FR7',
+      category: 'cinealta-ptz',
+      catLabel: 'Cinema Line PTZ',
+      ditNote: '',
+      sensor: 'Full-Frame 4K Cinema PTZ',
+      mount: 'E-Mount',
+      baseIsoLabel: 'Dual Base ISO 800 / 12800',
+      codecsLabel: 'XAVC-I / XAVC-L / 16-bit RAW',
+      menuOsLabel: 'DIT Core Menu (Cinema Line OSD)',
+      uiStyle: 'cinema-osd',
+      hasBuiltInNd: true,
+      specs: {
+        baseIsos: [800, 12800],
+        isoOptions: [400, 800, 1600, 3200, 6400, 12800, 25600],
+        codecs: ['XAVC-I 422 10bit', 'XAVC-L 422 10bit', '16-bit RAW (SDI Out)'],
+        resolutions: ['4K DCI (4096×2160)', 'UHD (3840×2160)', 'HD (1920×1080)'],
+        fpsOptions: [23.98, 24, 25, 29.97, 50, 59.94],
+        sqOptions: ['Off', '48 fps', '60 fps', '120 fps'],
+        shutterMode: 'angle',
+        shutterOptions: ['180.0°', '172.8°', '90.0°', '360.0°', '1/50s', '1/100s'],
+        irisOptions: ['T1.4', 'T2.0', 'T2.8', 'T4.0', 'T5.6', 'T8.0', 'T11'],
+        ndOptions: ['Clear', '1/4 (2 stops)', '1/16 (4 stops)', '1/64 (6 stops)', '1/128 (7 stops)', 'Auto ND'],
+        gammaOptions: ['S-Log3 / S-Gamut3.Cine', 'S-Cinetone', 'Rec.709 (800%)'],
+        lutOptions: ['s709', 'Rec.709 (800%)', 'User 3D LUT', 'OFF (Log)'],
+        eiModes: ['Cine EI', 'Flexible ISO']
+      },
+      defaults: {
+        eiMode: 'Cine EI', baseIso: 800, iso: 800, codec: 'XAVC-I 422 10bit', resolution: 'UHD (3840×2160)',
+        fps: 23.98, sqFps: 'Off', shutter: '180.0°', iris: 'T2.8', nd: 'Clear', wb: 5600, tint: 0,
+        gamma: 'S-Log3 / S-Gamut3.Cine', lut: 's709', frameGuide: '16:9',
+        zebraLevel: '70%', tcMode: 'Ext Genlock', audioCh: '48kHz 24-bit 4Ch', mediaAction: 'CFexpress A Slot A+B'
+      }
+    },
+    {
+      id: 'a7iii',
+      name: 'Sony α7 III (ILCE-7M3)',
+      short: 'Sony α7 III',
+      category: 'alpha',
+      catLabel: 'Alpha Legacy',
+      ditNote: '',
+      sensor: 'Full-Frame 4K (24.2MP Exmor R)',
+      mount: 'E-Mount',
+      baseIsoLabel: 'Base ISO 800 (S-Log3)',
+      codecsLabel: 'XAVC S 4K / HD (8-bit)',
+      menuOsLabel: 'DIT Core Menu (Classic Top-Tab)',
+      uiStyle: 'classic-alpha',
+      hasBuiltInNd: false,
+      specs: {
+        baseIsos: [800],
+        isoOptions: [100, 200, 400, 800, 1600, 3200, 6400, 12800],
+        codecs: ['XAVC S 4K 100M 8bit', 'XAVC S 4K 60M 8bit', 'XAVC S HD 100M 8bit'],
+        resolutions: ['UHD (3840×2160)', 'HD (1920×1080)'],
+        fpsOptions: [23.98, 25, 29.97, 50, 59.94],
+        sqOptions: ['Off', '60 fps', '120 fps (HD Only)'],
+        shutterMode: 'speed',
+        shutterOptions: ['1/50s', '1/60s', '1/100s', '1/125s', '1/250s'],
+        irisOptions: ['T1.4', 'T2.0', 'T2.8', 'T4.0', 'T5.6', 'T8.0', 'T11'],
+        ndOptions: ['Clear (ไม่มี ND หน้าเลนส์)', 'Ext ND 0.6 (2 stops)', 'Ext ND 1.2 (4 stops)'],
+        gammaOptions: ['S-Log3 / S-Gamut3.Cine', 'S-Cinetone', 'Rec.709 (800%)'],
+        lutOptions: ['s709', 'Rec.709 (800%)', 'OFF (Log)'],
+        eiModes: ['Manual Exposure (M)']
+      },
+      defaults: {
+        eiMode: 'Manual Exposure (M)', baseIso: 800, iso: 800, codec: 'XAVC S 4K 100M 8bit', resolution: 'UHD (3840×2160)',
+        fps: 23.98, sqFps: 'Off', shutter: '1/50s', iris: 'T2.8', nd: 'Clear (ไม่มี ND หน้าเลนส์)', wb: 5600, tint: 0,
+        gamma: 'S-Log3 / S-Gamut3.Cine', lut: 's709', frameGuide: '16:9',
+        zebraLevel: '70%', tcMode: 'Rec Run', audioCh: '48kHz 16-bit 2Ch', mediaAction: 'Slot 1+2 Simul Rec'
+      }
+    }
+  ];
+
+  /* ==========================================================================
+     2. MENU EXPLANATIONS, EXPRESS MENU FINDER & ON-SET DIT DRILLS
+     ========================================================================== */
+  const SETTING_EXPLANATIONS = {
+    fps: 'ตั้งค่า Frame Rate หลักของโปรเจกต์ (เช่น 23.98 / 24 fps สำหรับงานภาพยนตร์ หรือ 25 / 50 fps สำหรับงานโฆษณา/ทีวีในไทย)',
+    sqFps: 'ตั้งค่า Slow & Quick Motion (S&Q) เพื่อถ่ายภาพสโลว์โมชัน เช่น 120 fps (เมื่อเปิดใช้ กล้องจะไม่บันทึกเสียงลงไฟล์)',
+    eiMode: 'เลือกรูปแบบการวัดแสง: Cine EI จะล็อก Base ISO จริงของเซนเซอร์ไว้เพื่อ Dynamic Range สูงสุด ส่วน Flexible ISO ปรับ ISO อิสระ',
+    baseIso: 'เลือกวงจรความไวแสงพื้นฐาน (Dual Base ISO) ของเซนเซอร์ เช่น ISO 800 สำหรับกลางวัน หรือ High Base ISO 3200/4000/12800 สำหรับกลางคืนที่สะอาดไร้ Noise',
+    iso: 'ปรับค่า Exposure Index (EI) หรือ ISO เพื่อชดเชยความสว่างบนจอมอนิเตอร์และกำหนดจุดตัดแสงสว่าง/เงามืด',
+    shutter: 'ตั้งค่าความเร็วชัตเตอร์: งานภาพยนตร์ใช้ 180.0° เป็นมาตรฐาน (หรือ 172.8° เพื่อกันไฟนีออน 50Hz ในไทยกะพริบ)',
+    iris: 'ปรับค่ารูรับแสงของเลนส์ (T-Stop / F-Stop) เพื่อควบคุมปริมาณแสงและระยะชัดลึก (Depth of Field / Bokeh)',
+    nd: 'ควบคุมฟิลเตอร์ลดแสง Electronic Variable ND ในตัวกล้อง ช่วยให้ถ่ายกลางแดดที่รูรับแสงกว้างได้โดยไม่ต้องดันสปีดชัตเตอร์',
+    wb: 'ตั้งค่าอุณหภูมิสี White Balance (Kelvin) แบบ Manual เช่น 5600K (กลางวัน) หรือ 3200K (ไฟทังสเตน) เพื่อให้สีตรงกันทุกกล้อง',
+    tint: 'ชดเชยสีโทนเขียว/ม่วง (Green / Magenta) เพื่อแก้สีเพี้ยนจากหลอดไฟ LED หรือฟลูออเรสเซนต์ในสถานที่ถ่ายทำ',
+    gamma: 'เลือกโปรไฟล์สีและ Gamma: แนะนำ S-Log3 / S-Gamut3.Cine สำหรับงานที่ส่งต่อให้ DIT และ Colorist เกรดสี',
+    lut: 'เปิด/ปิด Viewing LUT (เช่น s709) บนจอมอนิเตอร์เพื่อให้ผู้กำกับเห็นภาพคอนทราสต์ปกติ โดยไม่ฝังทับลงไฟล์ Log ต้นฉบับ',
+    codec: 'เลือกรูปแบบการบีบอัดไฟล์ (Codec) เช่น X-OCN (16-bit RAW) หรือ XAVC-I (10-bit 4:2:2 All-Intra) ที่ตัดต่อและเกรดสีได้ดีที่สุด',
+    resolution: 'กำหนดความละเอียดเซนเซอร์ (เช่น 8.6K Open Gate, 6K FF, 4K DCI 4096×2160 หรือ UHD 3840×2160)',
+    frameGuide: 'เปิดเส้นกรอบสัดส่วนภาพบนจอมอนิเตอร์ (เช่น 2.39:1 Anamorphic, 1.85:1, 16:9 หรือ 9:16 แนวตั้ง)',
+    zebraLevel: 'ตั้งระดับสัญญาณเตือนแสงสว่าง Zebra (70% สำหรับเช็กผิวหน้าคน หรือ 100% เพื่อเตือนจุดที่สว่างทะลุ Clip)',
+    tcMode: 'ตั้งค่าการเดินเลข Timecode: ใช้ Free Run เมื่อถ่ายหลายกล้องหรือซิงค์กล่อง Timecode และ Rec Run เมื่อถ่ายกล้องเดียว',
+    audioCh: 'ตั้งค่ารูปแบบการบันทึกเสียง (48kHz 24-bit 4Ch / 2Ch) ให้ตรงกับไมโครโฟนบูมและไมค์ไวร์เลสจากทีมเสียง',
+    mediaAction: 'ตั้งค่าการบันทึกสำรองคู่ 2 การ์ด (Simultaneous Rec) หรือสั่ง Format การ์ดความจำในตัวกล้องก่อนเริ่มคิวถ่าย'
+  };
+
+  const QA_TOPICS = [
+    {
+      id: 'fps',
+      label: '🎬 เปลี่ยน FPS / S&Q',
+      settingKey: 'fps',
+      keywords: ['fps', 'frame rate', 'เฟรมเรต', 'สโลว์', 'slow', 's&q', '120', '60', '24'],
+      title: 'การเปลี่ยน Frame Rate (FPS) และถ่าย Slow-Motion (S&Q)',
+      guides: {
+        'cinema-osd': {
+          path: 'DIT Core Menu > Project > Project / Sensor FPS (และ Shooting > S&Q Slow-Mo FPS)',
+          steps: [
+            'กดเข้า Tab 3 (เมนูกล้องจริง) แล้วเลือกหมวด Project',
+            'เลือกเมนู Project / Sensor FPS เพื่อตั้งเฟรมเรตหลัก เช่น 23.98, 24, 25 หรือ 59.94 fps',
+            'หากต้องการถ่าย Slow-Motion ให้เลือก S&Q Slow-Mo FPS เป็น 60 fps หรือ 120 fps',
+            'ตรวจสอบค่า Shutter Angle ให้อยู่ที่ 180.0° เสมอเพื่อให้ Motion Blur สมจริง'
+          ],
+          tip: 'เมื่อเปิดโหมด S&Q Slow-Mo กล้องจะไม่บันทึกเสียงลงไฟล์ (MOS)'
+        },
+        'xdcam-fs5': {
+          path: 'DIT Core Menu > System > Project / Sensor FPS (และ Camera Set > S&Q Slow-Mo FPS)',
+          steps: [
+            'เข้าหมวด System เพื่อกำหนดเฟรมเรตหลักของโปรเจกต์ (23.98 / 25 / 29.97 fps)',
+            'หากต้องการถ่ายสโลว์โมชันบน PXW-FS5 II ให้ตั้งค่า S&Q Slow-Mo FPS'
+          ],
+          tip: 'PXW-FS5 II ถ่าย 120fps ได้ที่ Full HD แบบ Burst Cache'
+        },
+        'vertical-alpha': {
+          path: 'DIT Core Menu > Shooting (สีแดง) > Image Quality/Rec > Project / Sensor FPS',
+          steps: [
+            'เลือกแท็บสีแดง Shooting > หัวข้อย่อย Image Quality/Rec',
+            'เลือก Project / Sensor FPS หรือตั้งค่า S&Q Slow-Mo FPS'
+          ],
+          tip: 'การถ่าย 4K 120p ควรใช้การ์ดความเร็วสูงและตรวจพื้นที่การ์ดเสมอ'
+        },
+        'classic-alpha': {
+          path: 'DIT Core Menu > Camera1 (สีแดง) > Page 2/14 > Project / Sensor FPS',
+          steps: [
+            'เลือกแท็บ Camera1 (สีแดง) หน้าที่ Page 2/14',
+            'เลือก Project / Sensor FPS หรือ S&Q Slow-Mo FPS'
+          ],
+          tip: 'Sony α7 III ถ่าย 4K ได้สูงสุด 30p (29.97fps)'
+        }
+      }
+    },
+    {
+      id: 'iso',
+      label: '🌙 Base ISO / Cine EI',
+      settingKey: 'baseIso',
+      keywords: ['iso', 'gain', 'cine ei', 'ei', 'base iso', 'ไอเอสโอ', 'เกน', 'แสงน้อย', 'dual iso'],
+      title: 'การตั้งค่า Dual Base ISO และโหมด Cine EI',
+      guides: {
+        'cinema-osd': {
+          path: 'DIT Core Menu > Shooting > Base ISO Sensitivity & ISO / Exposure Index (EI)',
+          steps: [
+            'เข้าหมวด Shooting > ตรวจสอบ Exposure Mode',
+            'เลือก Base ISO Sensitivity ให้ตรงกับสภาพแสง (กลางวันหรือกลางคืน)',
+            'ปรับค่า ISO / Exposure Index (EI) เพื่อชดเชยความสว่างบนมอนิเตอร์'
+          ],
+          tip: 'การใช้ High Base ISO ให้ภาพสะอาดกว่าการดัน EI ต่ำขึ้นไปสูงเกินไป'
+        },
+        'xdcam-fs5': {
+          path: 'DIT Core Menu > Camera Set > ISO / Exposure Index (EI)',
+          steps: [
+            'เข้าหมวด Camera Set > ISO / Exposure Index (EI)',
+            'ใช้ร่วมกับ Electronic Variable ND เพื่อคุมแสงหน้ากอง'
+          ],
+          tip: 'FS5 II มี Base ISO 2000 สำหรับ S-Log3'
+        },
+        'vertical-alpha': {
+          path: 'DIT Core Menu > Exposure/Color (สีม่วง) > Exposure / Cine EI > Base ISO Sensitivity',
+          steps: [
+            'เข้าแท็บสีม่วง Exposure/Color > หัวข้อย่อย Exposure / Cine EI',
+            'เลือก Base ISO Sensitivity และค่า ISO / EI'
+          ],
+          tip: 'สลับ High Base ISO เมื่อถ่ายฉากแสงน้อย'
+        },
+        'classic-alpha': {
+          path: 'DIT Core Menu > Camera1 (สีแดง) > Page 9/14 > ISO / Exposure Index (EI)',
+          steps: [
+            'เข้าแท็บ Camera1 (สีแดง) หน้าที่ Page 9/14',
+            'เลือก ISO / Exposure Index (EI)'
+          ],
+          tip: 'หลีกเลี่ยงดัน ISO สูงเกินไปในไฟล์ 8-bit S-Log3'
+        }
+      }
+    },
+    {
+      id: 'pp',
+      label: '🎨 S-Log3 / S-Cinetone',
+      settingKey: 'gamma',
+      keywords: ['picture profile', 'pp', 'log', 'slog', 's-log3', 's-cinetone', 'สี', 'โปรไฟล์สี'],
+      title: 'การตั้งค่า Gamma / Color Space (S-Log3 & S-Cinetone)',
+      guides: {
+        'cinema-osd': {
+          path: 'DIT Core Menu > Paint / Look > Gamma / Color Space',
+          steps: [
+            'เข้าหมวด Paint / Look > เลือก Gamma / Color Space',
+            'เลือก S-Log3 / S-Gamut3.Cine สำหรับงานเกรดสี หรือ S-Cinetone'
+          ],
+          tip: 'ตั้ง Gamma เหมือนกันทุกกล้องในกองเพื่อให้ DIT แมตช์สีง่าย'
+        },
+        'xdcam-fs5': {
+          path: 'DIT Core Menu > Paint > Gamma / Color Space',
+          steps: [
+            'เข้าหมวด Paint > เลือก Gamma / Color Space'
+          ],
+          tip: 'วัดแสง S-Log3 บนไฟล์ 8-bit แบบ ETTR (+1 EV) ช่วยลด Noise เงา'
+        },
+        'vertical-alpha': {
+          path: 'DIT Core Menu > Exposure/Color (สีม่วง) > Color / Picture Prof > Gamma / Color Space',
+          steps: [
+            'เข้าแท็บสีม่วง Exposure/Color > หัวข้อย่อย Color / Picture Prof',
+            'เลือก Gamma / Color Space'
+          ],
+          tip: 'เปิด Monitor Viewing LUT เป็น s709 คู่กับ S-Log3'
+        },
+        'classic-alpha': {
+          path: 'DIT Core Menu > Camera1 (สีแดง) > Page 11/14 > Gamma / Color Space',
+          steps: [
+            'เข้าแท็บ Camera1 (สีแดง) หน้าที่ Page 11/14',
+            'เลือก Gamma / Color Space'
+          ],
+          tip: 'ระวังสีแตก (Banding) ในไฟล์ 8-bit เมื่อเกรดสีจัด'
+        }
+      }
+    },
+    {
+      id: 'shutter',
+      label: '⏱️ Shutter 180° / 172.8°',
+      settingKey: 'shutter',
+      keywords: ['shutter', 'angle', 'speed', '180', '172.8', 'ชัตเตอร์', 'สปีดชัตเตอร์', 'องศา', 'flicker', '50hz'],
+      title: 'การตั้งค่า Shutter Angle (180° / 172.8°) และแก้ไฟ 50Hz กะพริบ',
+      guides: {
+        'cinema-osd': {
+          path: 'DIT Core Menu > Shooting > Shutter Angle',
+          steps: [
+            'เข้าหมวด Shooting > เลือก Shutter Angle',
+            'ตั้งค่า 180.0° สำหรับงานภาพยนตร์มาตรฐาน หรือ 172.8° เมื่อเจอไฟ 50Hz กะพริบ'
+          ],
+          tip: '172.8° ที่ 24fps ตรงกับรอบไฟ 50Hz ในประเทศไทย'
+        },
+        'xdcam-fs5': {
+          path: 'DIT Core Menu > Camera Set > Shutter Angle',
+          steps: [
+            'เข้าหมวด Camera Set > เลือก Shutter Angle (180.0° หรือ 172.8°)'
+          ],
+          tip: 'ใช้หน่วยองศาเพื่อให้ชัตเตอร์สัมพันธ์กับเฟรมเรตอัตโนมัติ'
+        },
+        'vertical-alpha': {
+          path: 'DIT Core Menu > Exposure/Color (สีม่วง) > Exposure / Cine EI > Shutter Angle',
+          steps: [
+            'เข้าแท็บสีม่วง Exposure/Color > หัวข้อย่อย Exposure / Cine EI',
+            'เลือก Shutter Angle เป็น 180.0° หรือ 172.8°'
+          ],
+          tip: 'ล็อกค่า Shutter แบบ Manual ไม่ให้เปลี่ยนเองระหว่างถ่าย'
+        },
+        'classic-alpha': {
+          path: 'DIT Core Menu > Camera1 (สีแดง) > Page 9/14 > Shutter Speed',
+          steps: [
+            'เข้าแท็บ Camera1 (สีแดง) หน้าที่ Page 9/14',
+            'เลือก Shutter Speed ให้สัมพันธ์กับเฟรมเรต'
+          ],
+          tip: 'ใช้ 1/50s สำหรับ 23.98/25 fps'
+        }
+      }
+    },
+    {
+      id: 'wb',
+      label: '🌡️ White Balance / Kelvin',
+      settingKey: 'wb',
+      keywords: ['wb', 'white balance', 'kelvin', 'tint', 'ไวท์บาลานซ์', 'เคลวิน', 'อุณหภูมิสี', '5600', '3200'],
+      title: 'การตั้งค่า White Balance (Kelvin) และ Tint (G/M)',
+      guides: {
+        'cinema-osd': {
+          path: 'DIT Core Menu > Shooting > White Balance (Kelvin) & WB Tint (G/M)',
+          steps: [
+            'เข้าหมวด Shooting > เลือก White Balance (Kelvin)',
+            'ตั้งค่า Kelvin คงที่ เช่น 5600K หรือ 3200K และปรับชดเชย Tint'
+          ],
+          tip: 'ตั้งค่า Kelvin ให้ตรงกันทุกกล้องในกอง'
+        },
+        'xdcam-fs5': {
+          path: 'DIT Core Menu > Camera Set > White Balance (Kelvin) & WB Tint (G/M)',
+          steps: [
+            'เข้าหมวด Camera Set > เลือก White Balance (Kelvin)'
+          ],
+          tip: 'ปรับ Tint แก้สีอมเขียว/ม่วงจากไฟหน้างาน'
+        },
+        'vertical-alpha': {
+          path: 'DIT Core Menu > Exposure/Color (สีม่วง) > White Balance > White Balance (Kelvin)',
+          steps: [
+            'เข้าแท็บสีม่วง Exposure/Color > หัวข้อย่อย White Balance',
+            'ตั้งค่า Kelvin และ WB Tint (G/M)'
+          ],
+          tip: 'ปรับเร็วขึ้นได้ด้วย Slider ในหน้า Tab 2'
+        },
+        'classic-alpha': {
+          path: 'DIT Core Menu > Camera1 (สีแดง) > Page 10/14 > White Balance (Kelvin)',
+          steps: [
+            'เข้าแท็บ Camera1 (สีแดง) หน้าที่ Page 10/14',
+            'เลือก White Balance (Kelvin)'
+          ],
+          tip: 'ล็อก Kelvin แทนการใช้ Auto WB'
+        }
+      }
+    },
+    {
+      id: 'filename',
+      label: '🏷️ ตั้งชื่อไฟล์ A001_C001',
+      settingKey: 'mediaAction',
+      keywords: ['file', 'name', 'a001', 'c001', 'reel', 'clip', 'ชื่อไฟล์', 'รันไฟล์', 'format', 'card'],
+      title: 'การตั้งค่าชื่อไฟล์ / Reel / Clip (A001_C001) และ Media',
+      guides: {
+        'cinema-osd': {
+          path: 'กล่อง File Naming (Tab 2 / Tab 3) และ DIT Core Menu > Media > Media Format / Slot Mode',
+          steps: [
+            'ตั้ง Camera ID (เช่น A), Reel No. (001) และ Clip No. (001) ให้ได้รูปแบบ A001_C001',
+            'กดปุ่ม "+ เทคถัดไป" เมื่อถ่ายจบแต่ละเทค หรือ "↺ รีเซ็ตเป็น A001_C001" เมื่อเริ่มคิวใหม่',
+            'ตรวจโหมดการ์ดและ Format การ์ดในหมวด Media ก่อนเริ่มถ่าย'
+          ],
+          tip: 'การรันเลขไฟล์เป็นระเบียบช่วยลดความซ้ำซ้อนของชื่อคลิปตอน DIT Offload เข้า Raid/SSD'
+        },
+        'xdcam-fs5': {
+          path: 'กล่อง File Naming (Tab 2 / Tab 3) และ DIT Core Menu > System > Media Format / Slot Mode',
+          steps: [
+            'ตั้งค่า Camera ID, Reel และ Clip เป็น A001_C001',
+            'เลือกโหมดการ์ดคู่ในหมวด System'
+          ],
+          tip: 'ตรวจสอบการบันทึกสำรองทั้ง 2 การ์ดก่อนเริ่มถ่าย'
+        },
+        'vertical-alpha': {
+          path: 'กล่อง File Naming (Tab 2 / Tab 3) และ DIT Core Menu > Shooting > Media / Format',
+          steps: [
+            'ตั้งค่า A001_C001 ในกล่อง File Naming',
+            'เปิดบันทึกสำรองคู่ในหมวด Shooting > Media / Format'
+          ],
+          tip: 'เช็กความเร็วการ์ดให้รองรับ Codec ที่เลือก'
+        },
+        'classic-alpha': {
+          path: 'กล่อง File Naming (Tab 2 / Tab 3) และ DIT Core Menu > Setup > Page 5/7 > Media / Format',
+          steps: [
+            'ตั้งค่า A001_C001 ในกล่อง File Naming',
+            'ตรวจโหมดบันทึกในหมวด Setup Page 5/7'
+          ],
+          tip: 'สั่ง Format การ์ดในตัวกล้องเสมอ'
+        }
+      }
+    }
+  ];
+
+  const DIT_DRILLS = [
+    {
+      id: 'drill_50hz_day',
+      title: 'โจทย์ที่ 1: ไฟออฟฟิศ 50Hz กะพริบ & แดดกลางวัน',
+      brief: 'ผู้กำกับแจ้งว่าไฟนีออน 50Hz ในฉากกะพริบบนจอ และต้องการถ่ายภาพยนตร์มาตรฐาน 23.98 fps แบบ S-Log3 / S-Gamut3.Cine พร้อมเปิด Viewing LUT',
+      hint: 'ตั้ง FPS เป็น 23.98, Shutter เป็น 172.8°, Gamma เป็น S-Log3 / S-Gamut3.Cine และเปิด LUT',
+      checks: [
+        { label: 'Project FPS = 23.98 fps', pass: s => Number(s.fps) === 23.98 },
+        { label: 'Shutter = 172.8° (กันไฟ 50Hz)', pass: s => String(s.shutter) === '172.8°' },
+        { label: 'Gamma = S-Log3 / S-Gamut3.Cine', pass: s => String(s.gamma).includes('S-Log3') },
+        { label: 'Viewing LUT เปิดใช้งานอยู่', pass: (s, sc) => Boolean(sc.lut) }
+      ],
+      target: { fps: 23.98, sqFps: 'Off', shutter: '172.8°', gamma: 'S-Log3 / S-Gamut3.Cine', lut: 's709', lutOn: true }
+    },
+    {
+      id: 'drill_night_dual_iso',
+      title: 'โจทย์ที่ 2: ถ่ายฉากกลางคืนแสงน้อยให้ Noise น้อยที่สุด',
+      brief: 'ต้องถ่ายฉากกลางคืนแสงน้อยด้วยเฟรมเรต 24 fps และใช้ความไวแสงพื้นฐานระดับสูง (High Base ISO) เพื่อรักษา Dynamic Range และลด Noise',
+      hint: 'ตั้ง FPS เป็น 24, เลือก High Base ISO ของกล้องรุ่นนั้น (เช่น 3200 / 4000 / 12800 / 2500) และตั้ง WB 3200K',
+      checks: [
+        {
+          label: 'Project FPS = 24 fps (หรือ 23.98 ถ้ากล้องไม่รองรับ 24)',
+          pass: (s, sc, cam) => cam.specs.fpsOptions.includes(24) ? Number(s.fps) === 24 : Number(s.fps) === 23.98
+        },
+        {
+          label: 'ใช้ High Base ISO สูงสุดของกล้องรุ่นนี้',
+          pass: (s, sc, cam) => Number(s.baseIso) === cam.specs.baseIsos[cam.specs.baseIsos.length - 1] && Number(s.iso) === Number(s.baseIso)
+        },
+        { label: 'White Balance = 3200K', pass: s => Number(s.wb) === 3200 }
+      ],
+      target: { fps: 24, wb: 3200, useHighBase: true }
+    },
+    {
+      id: 'drill_slowmo_120',
+      title: 'โจทย์ที่ 3: เตรียมถ่าย Slow-Motion 120 fps',
+      brief: 'ฉากแอ็กชันต้องการภาพสโลว์โมชันที่ S&Q 120 fps และใช้ Shutter Angle 180.0° มาตรฐาน',
+      hint: 'เลือก S&Q Slow-Mo FPS เป็น 120 fps (หรือตัวเลือกสูงสุดของรุ่น) และตั้ง Shutter เป็น 180.0° (หรือ 1/250s สำหรับ α7 III)',
+      checks: [
+        {
+          label: 'เปิด S&Q Slow-Mo (120 fps)',
+          pass: (s, sc, cam) => String(s.sqFps) === String(cam.specs.sqOptions[cam.specs.sqOptions.length - 1])
+        },
+        {
+          label: 'Shutter เป็น 180.0° (หรือ 1/250s)',
+          pass: s => String(s.shutter) === '180.0°' || String(s.shutter) === '1/250s'
+        }
+      ],
+      target: { useMaxSq: true, shutter: '180.0°' }
+    },
+    {
+      id: 'drill_a001_c001',
+      title: 'โจทย์ที่ 4: รีเซ็ตชื่อไฟล์เริ่มคิวใหม่เป็น A001_C001',
+      brief: 'เริ่มวันถ่ายทำใหม่ (Day 1) ให้ DIT ตั้งชื่อไฟล์กล้อง A Reel 001 คลิป 001 ให้ได้ A001_C001 และตั้ง WB 5600K',
+      hint: 'ตั้ง Camera ID เป็น A, Reel เป็น 001, Clip เป็น 001 และ WB เป็น 5600K',
+      checks: [
+        { label: 'Camera ID = A', pass: (s, sc, cam, fn) => String(fn.camId).toUpperCase() === 'A' },
+        { label: 'Reel No. = 001', pass: (s, sc, cam, fn) => Number(fn.reel) === 1 },
+        { label: 'Clip No. = 001 (A001_C001)', pass: (s, sc, cam, fn) => Number(fn.clip) === 1 },
+        { label: 'White Balance = 5600K', pass: s => Number(s.wb) === 5600 }
+      ],
+      target: { camId: 'A', reel: 1, clip: 1, wb: 5600 }
+    },
+    {
+      id: 'drill_frame_guide_239',
+      title: 'โจทย์ที่ 5: ตั้งกรอบภาพ CinemaScope 2.39:1 & Zebra',
+      brief: 'ผู้กำกับต้องการเช็กสัดส่วนภาพแบบ 2.39:1 บนจอมอนิเตอร์และเปิด Zebra เพื่อเช็กแสง',
+      hint: 'ตั้ง Frame Guide เป็น 2.39:1 และเปิด Zebra (70% หรือ 100%)',
+      checks: [
+        { label: 'Frame Guide = 2.39:1', pass: s => String(s.frameGuide) === '2.39:1' },
+        { label: 'เปิด Zebra ใช้งานอยู่', pass: (s, sc) => Boolean(sc.zebras) }
+      ],
+      target: { frameGuide: '2.39:1', zebraOn: true }
+    }
+  ];
+
+  /* ==========================================================================
+     3. APPLICATION STATE
+     ========================================================================== */
+  const state = {
+    activeTab: 1,
+    portalOpen: false,
+    hubFilter: 'all',
+    hubSearch: '',
+
+    activeCamId: 'fx5',
+    settings: {},
+
+    fileNaming: {
+      camId: 'A',
+      reel: 1,
+      clip: 1
+    },
+
+    scopes: {
+      lut: true,
+      falseColor: false,
+      zebras: false,
+      guide: true,
+      waveform: true
+    },
+    recording: false,
+    tcFrames: 1 * 3600 * 24 + 12 * 60 * 24 + 45 * 24 + 8,
+    lastTick: performance.now(),
+    audioLevels: [0.55, 0.48, 0.34, 0.29],
+
+    osdSubMode: 'menu',
+    menuTabIdx: 0,
+    menuSubIdx: 0,
+    menuPageIdx: 0,
+    menuItemIdx: 0,
+    openDrawerKey: null,
+    highlightKey: null,
+
+    finderTopicId: 'fps',
+    finderQuery: '',
+
+    drillIdx: 0,
+    drillCompletedIds: []
+  };
+
+  function getCam() {
+    return CAMERAS.find(c => c.id === state.activeCamId) || CAMERAS[0];
+  }
+
+  function formatClipCode() {
+    const camId = (String(state.fileNaming.camId || 'A').trim().toUpperCase().replace(/[^A-Z0-9]/g, '')) || 'A';
+    const reel = String(Math.max(1, Math.min(999, Number(state.fileNaming.reel) || 1))).padStart(3, '0');
+    const clip = String(Math.max(1, Math.min(999, Number(state.fileNaming.clip) || 1))).padStart(3, '0');
+    return `${camId}${reel}_C${clip}`;
+  }
+
+  /* ==========================================================================
+     4. TOAST NOTIFICATION & UTILITIES
+     ========================================================================== */
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById('toast-bar');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+  }
+
+  function esc(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function getEffectiveFps() {
+    const s = state.settings;
+    if (s.sqFps && s.sqFps !== 'Off') {
+      const parsed = parseFloat(String(s.sqFps));
+      if (!Number.isNaN(parsed)) return parsed;
+    }
+    return Number(s.fps) || 24;
+  }
+
+  function formatSmpteTc(totalFrames, fps) {
+    const base = Math.max(1, Math.round(Number(fps) || 24));
+    const ff = totalFrames % base;
+    const totalSec = Math.floor(totalFrames / base);
+    const ss = totalSec % 60;
+    const mm = Math.floor(totalSec / 60) % 60;
+    const hh = Math.floor(totalSec / 3600) % 24;
+    const pad = n => String(n).padStart(2, '0');
+    return `${pad(hh)}:${pad(mm)}:${pad(ss)}:${pad(ff)}`;
+  }
+
+  /* ==========================================================================
+     5. PORTAL MODAL, TAB SWITCHING & HEADER SYNC
+     ========================================================================== */
+  function openPortalModal() {
+    state.portalOpen = true;
+    const grid = document.getElementById('portal-flagship-grid');
+    grid.innerHTML = FLAGSHIP_PORTAL_CAMS.map(fc => `
+      <div class="flagship-card">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+          <strong style="font-size:16px;color:var(--text-main);">${fc.title}</strong>
+          <span class="cat-tag cat-cinealta">${fc.badge}</span>
+        </div>
+        <div style="font-size:12.5px;color:var(--text-sub);">${fc.desc}</div>
+        <button type="button" class="flagship-start-btn" data-portal-launch="${fc.id}">
+          Click to Start Simulator →
+        </button>
+      </div>
+    `).join('');
+    document.getElementById('portal-backdrop').classList.remove('hidden');
+  }
+
+  function closePortalModal() {
+    state.portalOpen = false;
+    document.getElementById('portal-backdrop').classList.add('hidden');
+  }
+
+  function switchTab(tabNum) {
+    state.activeTab = Number(tabNum);
+
+    document.querySelectorAll('.main-nav-tab').forEach(btn => {
+      btn.classList.toggle('active', Number(btn.dataset.tab) === state.activeTab);
+    });
+
+    for (let i = 1; i <= 4; i++) {
+      document.getElementById(`tab-${i}`).classList.toggle('hidden', i !== state.activeTab);
+    }
+
+    if (state.activeTab === 1) {
+      renderTab1Hub();
+    } else if (state.activeTab === 2) {
+      renderTab2QuickDit();
+      resizeLiveCanvas();
+    } else if (state.activeTab === 3) {
+      renderTab3RealMenu();
+    } else if (state.activeTab === 4) {
+      renderTab4FinderAndReport();
+    }
+  }
+
+  function syncHeaderBar() {
+    const cam = getCam();
+    document.getElementById('hdr-cam-name').textContent = cam.name;
+    document.getElementById('hdr-cam-specs').textContent = `${cam.sensor.split('(')[0].trim()} • ${cam.baseIsoLabel}`;
+  }
+
+  function selectCamera(camId, autoJumpToTab2) {
+    const cam = CAMERAS.find(c => c.id === camId);
+    if (!cam) return;
+
+    state.activeCamId = cam.id;
+    state.settings = Object.assign({}, cam.defaults);
+    state.scopes.lut = !String(state.settings.lut).toUpperCase().startsWith('OFF');
+    state.scopes.guide = state.settings.frameGuide !== 'OFF';
+    state.scopes.zebras = false;
+    state.scopes.falseColor = false;
+    state.recording = false;
+
+    state.osdSubMode = 'menu';
+    state.menuTabIdx = 0;
+    state.menuSubIdx = 0;
+    state.menuPageIdx = 0;
+    state.menuItemIdx = 0;
+    state.openDrawerKey = null;
+    state.highlightKey = null;
+
+    syncHeaderBar();
+
+    if (autoJumpToTab2) {
+      switchTab(2);
+      showToast(`เลือกกล้อง ${cam.name} เรียบร้อย — พร้อมปรับค่าและดูมอนิเตอร์ทันที`);
+    }
+  }
+
+  /* ==========================================================================
+     6. TAB 1 RENDERER: CAMERA SELECTION HUB
+     ========================================================================== */
+  function renderTab1Hub() {
+    const filterEl = document.getElementById('hub-filter-pills');
+    filterEl.innerHTML = HUB_FILTERS.map(f => `
+      <button type="button" class="filter-pill ${state.hubFilter === f.id ? 'active' : ''}" data-hub-filter="${f.id}">
+        ${f.label}
+      </button>
+    `).join('');
+
+    const q = state.hubSearch.trim().toLowerCase();
+    const list = CAMERAS.filter(cam => {
+      if (state.hubFilter !== 'all' && cam.category !== state.hubFilter) return false;
+      if (q) {
+        const hay = `${cam.name} ${cam.catLabel} ${cam.ditNote} ${cam.sensor} ${cam.baseIsoLabel} ${cam.codecsLabel} ${cam.menuOsLabel}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    const grid = document.getElementById('cam-cards-grid');
+    if (!list.length) {
+      grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:40px;background:var(--bg-surface);border:1px solid var(--border);border-radius:14px;color:var(--text-muted);">ไม่พบรุ่นกล้องที่ตรงกับ "${esc(state.hubSearch)}"</div>`;
+      return;
+    }
+
+    grid.innerHTML = list.map(cam => {
+      const catCls = cam.category === 'fx-all' ? 'cat-fx' : cam.category === 'cinealta-ptz' ? 'cat-cinealta' : 'cat-alpha';
+      const isSelected = cam.id === state.activeCamId;
+      const noteHtml = cam.ditNote ? `<div class="cam-dit-note">${esc(cam.ditNote)}</div>` : '';
+
+      return `
+        <article class="cam-card ${isSelected ? 'is-selected' : ''}">
+          <div class="cam-card-header">
+            <span class="cat-tag ${catCls}">${cam.catLabel}</span>
+            <span class="menu-type-tag">${cam.menuOsLabel}</span>
+          </div>
+          <div class="cam-card-name">${cam.name}</div>
+          ${noteHtml}
+          <div class="spec-list">
+            <div class="spec-line"><span class="k">เซนเซอร์ (Sensor)</span><span class="v">${cam.sensor}</span></div>
+            <div class="spec-line"><span class="k">เมาท์เลนส์ (Mount)</span><span class="v">${cam.mount}</span></div>
+            <div class="spec-line"><span class="k">ค่า Base ISO</span><span class="v" style="color:var(--sony-orange);">${cam.baseIsoLabel}</span></div>
+            <div class="spec-line"><span class="k">รูปแบบไฟล์ (Codecs)</span><span class="v">${cam.codecsLabel}</span></div>
+          </div>
+          <button type="button" class="btn-select-cam" data-choose-cam="${cam.id}">
+            ${isSelected ? '✓ กำลังใช้งานรุ่นนี้ — เข้าหน้าตั้งค่าไว →' : 'เลือกกล้องรุ่นนี้ & ตั้งค่า DIT →'}
+          </button>
+        </article>
+      `;
+    }).join('');
+  }
+
+  /* ==========================================================================
+     7. DIT CORE MENU SCHEMA & PATH LOOKUP FOR TAB 2 AND TAB 3
+     ========================================================================== */
+  function buildMenuSchema(cam) {
+    const sp = cam.specs;
+    const wbList = [3200, 4300, 5000, 5600, 6500, 7500];
+    const tintList = [-4, -2, 0, 2, 4];
+    const guideList = ['2.39:1', '1.85:1', '16:9', '9:16 Vertical', 'OFF'];
+    const zebraList = ['70%', '100%', 'OFF'];
+    const tcList = ['Free Run', 'Rec Run', 'Ext Genlock'];
+    const audioList = cam.id === 'fs5ii'
+      ? ['48kHz 24-bit 2Ch (XLR)', '48kHz 16-bit 2Ch', 'OFF (MOS)']
+      : cam.id === 'a7iii'
+      ? ['48kHz 16-bit 2Ch', 'OFF (MOS)']
+      : ['48kHz 24-bit 4Ch', '48kHz 24-bit 2Ch', 'OFF (MOS)'];
+    const mediaList = ['Slot A+B Simul Rec', 'Slot A → B Relay Rec', 'Format Card A (Execute)', 'Format Card B (Execute)'];
+
+    const M = {
+      eiMode: { key: 'eiMode', label: 'Exposure Mode', options: sp.eiModes },
+      baseIso: { key: 'baseIso', label: 'Base ISO Sensitivity', options: sp.baseIsos, fmt: v => 'ISO ' + v },
+      iso: { key: 'iso', label: 'ISO / Exposure Index (EI)', options: sp.isoOptions, fmt: v => 'ISO ' + v },
+      shutter: { key: 'shutter', label: sp.shutterMode === 'angle' ? 'Shutter Angle' : 'Shutter Speed', options: sp.shutterOptions },
+      iris: { key: 'iris', label: 'Iris / Aperture', options: sp.irisOptions },
+      nd: { key: 'nd', label: 'ND Filter', options: sp.ndOptions },
+      wb: { key: 'wb', label: 'White Balance (Kelvin)', options: wbList, fmt: v => v + 'K' },
+      tint: { key: 'tint', label: 'WB Tint (G/M)', options: tintList, fmt: v => (v > 0 ? '+' + v : '' + v) + ' CC' },
+      fps: { key: 'fps', label: 'Project / Sensor FPS', options: sp.fpsOptions, fmt: v => v + ' fps' },
+      sqFps: { key: 'sqFps', label: 'S&Q Slow-Mo FPS', options: sp.sqOptions },
+      codec: { key: 'codec', label: 'Recording Codec', options: sp.codecs },
+      resolution: { key: 'resolution', label: 'Resolution / Scan Mode', options: sp.resolutions },
+      gamma: { key: 'gamma', label: 'Gamma / Color Space', options: sp.gammaOptions },
+      lut: { key: 'lut', label: 'Monitor Viewing LUT', options: sp.lutOptions },
+      frameGuide: { key: 'frameGuide', label: 'Aspect Frame Guides', options: guideList },
+      zebraLevel: { key: 'zebraLevel', label: 'Zebra IRE Level', options: zebraList },
+      tcMode: { key: 'tcMode', label: 'Timecode Run Mode', options: tcList },
+      audioCh: { key: 'audioCh', label: 'Audio Format / Channels', options: audioList },
+      mediaAction: { key: 'mediaAction', label: 'Media Format / Slot Mode', options: mediaList }
+    };
+
+    if (cam.uiStyle === 'cinema-osd') {
+      return [
+        { id: 'user', pageTag: 'Core 1/8', label: 'User', items: [M.iso, M.nd, M.wb, M.fps, M.lut] },
+        { id: 'shooting', pageTag: 'Core 2/8', label: 'Shooting', items: [M.eiMode, M.baseIso, M.iso, M.shutter, M.iris, M.nd, M.wb, M.tint, M.sqFps] },
+        { id: 'project', pageTag: 'Core 3/8', label: 'Project', items: [M.codec, M.resolution, M.fps] },
+        { id: 'paint', pageTag: 'Core 4/8', label: 'Paint / Look', items: [M.gamma, M.lut] },
+        { id: 'tcub', pageTag: 'Core 5/8', label: 'TC / UB', items: [M.tcMode] },
+        { id: 'monitoring', pageTag: 'Core 6/8', label: 'Monitoring', items: [M.frameGuide, M.zebraLevel, M.lut] },
+        { id: 'media', pageTag: 'Core 7/8', label: 'Media', items: [M.mediaAction] },
+        { id: 'system', pageTag: 'Core 8/8', label: 'System', items: [M.audioCh] }
+      ];
+    }
+
+    if (cam.uiStyle === 'xdcam-fs5') {
+      return [
+        { id: 'camset', pageTag: 'Core 1/6', label: 'Camera Set', items: [M.eiMode, M.iso, M.shutter, M.iris, M.nd, M.wb, M.tint, M.sqFps] },
+        { id: 'paint', pageTag: 'Core 2/6', label: 'Paint', items: [M.gamma] },
+        { id: 'audioset', pageTag: 'Core 3/6', label: 'Audio Set', items: [M.audioCh] },
+        { id: 'dispset', pageTag: 'Core 4/6', label: 'Display Set', items: [M.lut, M.frameGuide, M.zebraLevel] },
+        { id: 'tcubset', pageTag: 'Core 5/6', label: 'TC/UB Set', items: [M.tcMode] },
+        { id: 'system', pageTag: 'Core 6/6', label: 'System', items: [M.codec, M.resolution, M.fps, M.mediaAction] }
+      ];
+    }
+
+    if (cam.uiStyle === 'vertical-alpha') {
+      return [
+        {
+          id: 'main', pageTag: 'Tab 1/6', label: 'Main', color: '#38bdf8',
+          subs: [
+            { label: 'Main1 (Rec/Exp)', items: [M.codec, M.fps, M.sqFps, M.baseIso, M.iso, M.shutter] },
+            { label: 'Main2 (Color/Audio)', items: [M.wb, M.gamma, M.lut, M.audioCh] }
+          ]
+        },
+        {
+          id: 'shooting', pageTag: 'Tab 2/6', label: 'Shooting', color: '#f43f5e',
+          subs: [
+            { label: 'Image Quality/Rec', items: [M.codec, M.resolution, M.fps, M.sqFps] },
+            { label: 'Audio Recording', items: [M.audioCh] },
+            { label: 'Media / Format', items: [M.mediaAction] }
+          ]
+        },
+        {
+          id: 'exposure', pageTag: 'Tab 3/6', label: 'Exposure/Color', color: '#c084fc',
+          subs: [
+            { label: 'Exposure / Cine EI', items: [M.eiMode, M.baseIso, M.iso, M.shutter, M.iris] },
+            { label: 'White Balance', items: [M.wb, M.tint] },
+            { label: 'Color / Picture Prof', items: [M.gamma, M.lut] }
+          ]
+        },
+        {
+          id: 'focus', pageTag: 'Tab 4/6', label: 'Focus', color: '#818cf8',
+          subs: [
+            { label: 'Focus Assist', items: [M.zebraLevel] }
+          ]
+        },
+        {
+          id: 'monitoring', pageTag: 'Tab 5/6', label: 'Monitoring', color: '#2dd4bf',
+          subs: [
+            { label: 'Guides & Exposure', items: [M.frameGuide, M.zebraLevel, M.nd] }
+          ]
+        },
+        {
+          id: 'setup', pageTag: 'Tab 6/6', label: 'Setup', color: '#facc15',
+          subs: [
+            { label: 'TC/UB & Media', items: [M.tcMode, M.mediaAction] }
+          ]
+        }
+      ];
+    }
+
+    return [
+      {
+        id: 'cam1', label: 'Camera1', color: '#ef4444',
+        pages: [
+          { pageNum: 'Page 2/14', title: 'Movie Rec Settings', items: [M.codec, M.resolution, M.fps, M.sqFps] },
+          { pageNum: 'Page 9/14', title: 'Exposure / ISO', items: [M.iso, M.shutter, M.iris, M.eiMode] },
+          { pageNum: 'Page 10/14', title: 'White Balance', items: [M.wb, M.tint] },
+          { pageNum: 'Page 11/14', title: 'Color / Picture Prof', items: [M.gamma] }
+        ]
+      },
+      {
+        id: 'cam2', label: 'Camera2', color: '#a855f7',
+        pages: [
+          { pageNum: 'Page 2/9', title: 'Audio Recording', items: [M.audioCh] },
+          { pageNum: 'Page 6/9', title: 'Zebra & Frame Guide', items: [M.zebraLevel, M.frameGuide] }
+        ]
+      },
+      {
+        id: 'network', label: 'Network', color: '#38bdf8',
+        pages: [
+          { pageNum: 'Page 1/3', title: 'Remote Control', items: [M.tcMode] }
+        ]
+      },
+      {
+        id: 'playback', label: 'Playback', color: '#22c55e',
+        pages: [
+          { pageNum: 'Page 1/2', title: 'Clip Review', items: [M.lut] }
+        ]
+      },
+      {
+        id: 'setup', label: 'Setup', color: '#eab308',
+        pages: [
+          { pageNum: 'Page 2/7', title: 'Gamma Display Assist', items: [M.lut, M.nd] },
+          { pageNum: 'Page 4/7', title: 'TC/UB Settings', items: [M.tcMode] },
+          { pageNum: 'Page 5/7', title: 'Media / Format', items: [M.mediaAction] }
+        ]
+      },
+      {
+        id: 'mymenu', label: 'My Menu', color: '#ff6b00',
+        pages: [
+          { pageNum: 'Page 1/2', title: 'DIT Favorites', items: [M.fps, M.iso, M.gamma, M.wb, M.mediaAction] }
+        ]
+      }
+    ];
+  }
+
+  function getExactMenuPathText(cam, settingKey) {
+    const schema = buildMenuSchema(cam);
+    if (cam.uiStyle === 'cinema-osd' || cam.uiStyle === 'xdcam-fs5') {
+      const order = cam.uiStyle === 'cinema-osd' ? [1, 2, 3, 4, 5, 6, 7, 0] : [0, 1, 2, 3, 4, 5];
+      for (let i = 0; i < order.length; i++) {
+        const tab = schema[order[i]];
+        if (!tab) continue;
+        const found = tab.items.find(it => it.key === settingKey);
+        if (found) return `DIT CORE > ${tab.label} (${tab.pageTag}) > ${found.label}`;
+      }
+    } else if (cam.uiStyle === 'vertical-alpha') {
+      const order = [1, 2, 3, 4, 5, 0];
+      for (let i = 0; i < order.length; i++) {
+        const tab = schema[order[i]];
+        if (!tab) continue;
+        for (let s = 0; s < tab.subs.length; s++) {
+          const found = tab.subs[s].items.find(it => it.key === settingKey);
+          if (found) return `DIT CORE > ${tab.label} (${tab.pageTag}) > ${tab.subs[s].label} > ${found.label}`;
+        }
+      }
+    } else {
+      for (let t = 0; t < schema.length; t++) {
+        for (let p = 0; p < schema[t].pages.length; p++) {
+          const found = schema[t].pages[p].items.find(it => it.key === settingKey);
+          if (found) return `DIT CORE > ${schema[t].label} (${schema[t].pages[p].pageNum}) > ${found.label}`;
+        }
+      }
+    }
+    return `DIT CORE > ${settingKey}`;
+  }
+
+  function jumpToSettingInRealMenu(settingKey) {
+    const cam = getCam();
+    const schema = buildMenuSchema(cam);
+
+    state.osdSubMode = 'menu';
+    state.openDrawerKey = settingKey;
+    state.highlightKey = settingKey;
+
+    if (cam.uiStyle === 'cinema-osd' || cam.uiStyle === 'xdcam-fs5') {
+      const order = cam.uiStyle === 'cinema-osd' ? [1, 2, 3, 4, 5, 6, 7, 0] : [0, 1, 2, 3, 4, 5];
+      for (let i = 0; i < order.length; i++) {
+        const tIdx = order[i];
+        if (!schema[tIdx]) continue;
+        const iIdx = schema[tIdx].items.findIndex(it => it.key === settingKey);
+        if (iIdx >= 0) {
+          state.menuTabIdx = tIdx;
+          state.menuItemIdx = iIdx;
+          break;
+        }
+      }
+    } else if (cam.uiStyle === 'vertical-alpha') {
+      const order = [1, 2, 3, 4, 5, 0];
+      let done = false;
+      for (let i = 0; i < order.length && !done; i++) {
+        const tIdx = order[i];
+        if (!schema[tIdx]) continue;
+        for (let sIdx = 0; sIdx < schema[tIdx].subs.length; sIdx++) {
+          const iIdx = schema[tIdx].subs[sIdx].items.findIndex(it => it.key === settingKey);
+          if (iIdx >= 0) {
+            state.menuTabIdx = tIdx;
+            state.menuSubIdx = sIdx;
+            state.menuItemIdx = iIdx;
+            done = true;
+            break;
+          }
+        }
+      }
+    } else {
+      let done = false;
+      for (let tIdx = 0; tIdx < schema.length && !done; tIdx++) {
+        for (let pIdx = 0; pIdx < schema[tIdx].pages.length; pIdx++) {
+          const iIdx = schema[tIdx].pages[pIdx].items.findIndex(it => it.key === settingKey);
+          if (iIdx >= 0) {
+            state.menuTabIdx = tIdx;
+            state.menuPageIdx = pIdx;
+            state.menuItemIdx = iIdx;
+            done = true;
+            break;
+          }
+        }
+      }
+    }
+
+    switchTab(3);
+    showToast('⚡ เปิดไปยังตำแหน่งเมนูของกล้องเรียบร้อย');
+  }
+
+  /* ==========================================================================
+     8. SHARED SETTING MUTATIONS, FILE NAMING (A001_C001), INSIGHTS & STORAGE
+     ========================================================================== */
+  function setCameraSetting(key, val) {
+    state.settings[key] = val;
+
+    if (key === 'lut') {
+      state.scopes.lut = !String(val).toUpperCase().startsWith('OFF');
+    }
+    if (key === 'frameGuide') {
+      state.scopes.guide = val !== 'OFF';
+    }
+    if (key === 'zebraLevel') {
+      state.scopes.zebras = val !== 'OFF';
+    }
+    if (key === 'baseIso') {
+      state.settings.iso = val;
+    }
+    if (key === 'mediaAction' && String(val).includes('Format')) {
+      showToast(`✓ ดำเนินการ ${val} เรียบร้อย (Clip ID เริ่มต้นที่ A001_C001)`);
+    }
+
+    if (state.activeTab === 2) {
+      renderTab2QuickDit();
+    } else if (state.activeTab === 3) {
+      renderTab3RealMenu();
+    } else if (state.activeTab === 4) {
+      renderTab4FinderAndReport();
+    }
+  }
+
+  function resetFileNameToA001C001() {
+    state.fileNaming.camId = 'A';
+    state.fileNaming.reel = 1;
+    state.fileNaming.clip = 1;
+    showToast('↺ รีเซ็ตชื่อไฟล์เป็น A001_C001 เรียบร้อย');
+    if (state.activeTab === 2) renderTab2QuickDit();
+    else if (state.activeTab === 3) renderTab3RealMenu();
+    else if (state.activeTab === 4) renderTab4FinderAndReport();
+  }
+
+  function incrementClipNumber() {
+    state.fileNaming.clip = Math.min(999, (Number(state.fileNaming.clip) || 1) + 1);
+    showToast(`+ อัปเดตชื่อไฟล์เป็น ${formatClipCode()}`);
+    if (state.activeTab === 2) renderTab2QuickDit();
+    else if (state.activeTab === 3) renderTab3RealMenu();
+    else if (state.activeTab === 4) renderTab4FinderAndReport();
+  }
+
+  function incrementReelNumber() {
+    state.fileNaming.reel = Math.min(999, (Number(state.fileNaming.reel) || 1) + 1);
+    state.fileNaming.clip = 1;
+    showToast(`++ ขึ้น Reel ใหม่เป็น ${formatClipCode()}`);
+    if (state.activeTab === 2) renderTab2QuickDit();
+    else if (state.activeTab === 3) renderTab3RealMenu();
+    else if (state.activeTab === 4) renderTab4FinderAndReport();
+  }
+
+  function applyQuickPreset(presetName) {
+    const cam = getCam();
+    if (presetName === 'reset') {
+      state.settings = Object.assign({}, cam.defaults);
+      state.scopes.lut = true;
+      showToast('รีเซ็ตค่าทั้งหมดกลับเป็นค่ามาตรฐานโรงงาน');
+    } else if (presetName === 'daylight24') {
+      state.settings.fps = cam.specs.fpsOptions.includes(23.98) ? 23.98 : 24;
+      state.settings.sqFps = 'Off';
+      state.settings.shutter = cam.specs.shutterOptions[0];
+      state.settings.baseIso = cam.specs.baseIsos[0];
+      state.settings.iso = cam.specs.baseIsos[0];
+      state.settings.wb = 5600;
+      state.settings.tint = 0;
+      state.settings.nd = cam.hasBuiltInNd ? '1/16 (4 stops)' : cam.specs.ndOptions[0];
+      state.settings.gamma = cam.specs.gammaOptions[0];
+      state.settings.lut = cam.specs.lutOptions[0];
+      state.scopes.lut = true;
+      showToast('ใช้สูตร Daylight 24fps (5600K + Low Base ISO + ND)');
+    } else if (presetName === 'lowlight') {
+      const highBase = cam.specs.baseIsos[cam.specs.baseIsos.length - 1];
+      state.settings.baseIso = highBase;
+      state.settings.iso = highBase;
+      state.settings.nd = cam.specs.ndOptions[0];
+      showToast(`ใช้สูตร Low-Light Dual ISO (ISO ${highBase})`);
+    } else if (presetName === 'slowmo120') {
+      state.settings.sqFps = cam.specs.sqOptions[cam.specs.sqOptions.length - 1];
+      state.settings.shutter = cam.specs.shutterMode === 'angle' ? '180.0°' : cam.specs.shutterOptions[cam.specs.shutterOptions.length - 1];
+      if (cam.id === 'a7iii' || cam.id === 'fs5ii') {
+        state.settings.resolution = 'HD (1920×1080)';
+      }
+      showToast(`เปิดโหมด Slow-Mo (${state.settings.sqFps})`);
+    }
+    renderTab2QuickDit();
+  }
+
+  function evaluateDitInsights() {
+    const cam = getCam();
+    const s = state.settings;
+    const items = [];
+
+    const sh = String(s.shutter);
+    if (cam.specs.shutterMode === 'angle' && sh.includes('°') && sh !== '180.0°' && sh !== '172.8°') {
+      items.push({
+        type: 'warn',
+        badge: 'SHUTTER',
+        text: `Shutter Angle ตอนนี้อยู่ที่ ${sh} (ไม่ใช่กฎ 180.0° มาตรฐานภาพยนตร์) ภาพเคลื่อนไหวจะดูคมแข็งหรือเบลอผิดปกติ`
+      });
+    }
+
+    if (cam.specs.baseIsos.length > 1) {
+      const lowBase = cam.specs.baseIsos[0];
+      const highBase = cam.specs.baseIsos[1];
+      if (Number(s.baseIso) === lowBase && Number(s.iso) >= highBase * 0.5) {
+        items.push({
+          type: 'warn',
+          badge: 'DUAL ISO',
+          text: `คุณดัน EI/ISO ขึ้นมาที่ ${s.iso} บนวงจร Low Base (${lowBase}) — แนะนำกดสลับเป็น High Base ISO (${highBase}) เพื่อลด Noise ในส่วนเงามืด`
+        });
+      }
+    }
+
+    if (s.sqFps && s.sqFps !== 'Off') {
+      items.push({
+        type: 'warn',
+        badge: 'S&Q MOS',
+        text: `เปิดโหมด Slow-Motion (${s.sqFps}) อยู่: กล้องจะไม่บันทึกเสียงลงไฟล์ (MOS) และใช้พื้นที่การ์ดเพิ่มขึ้นตามเฟรมเรต`
+      });
+    }
+
+    if ((cam.id === 'a7iii' || cam.id === 'fs5ii') && String(s.gamma).includes('S-Log3') && String(s.codec).includes('8bit')) {
+      items.push({
+        type: 'err',
+        badge: '8-BIT LOG',
+        text: `${cam.short} บันทึก 8-bit ร่วมกับ S-Log3 อาจเกิดสีแตก (Banding) บนท้องฟ้า แนะนำวัดแสงให้สว่างขึ้น +1.3 EV (ETTR)`
+      });
+    }
+
+    if (/log/i.test(String(s.gamma)) && !state.scopes.lut) {
+      items.push({
+        type: 'warn',
+        badge: 'LOG VIEW',
+        text: `กำลังดูภาพ S-Log3 แบบปิด LUT (ภาพจะดูแบนซีดเพื่อเช็ก Dynamic Range ดิบ) กดปุ่ม LUT ด้านบนเพื่อดูสีจริง`
+      });
+    }
+
+    if (!items.length) {
+      items.push({
+        type: 'ok',
+        badge: 'OPTIMAL',
+        text: `ตั้งค่าสมบูรณ์พร้อมถ่าย (${formatClipCode()}): Shutter ${s.shutter}, Base ISO ${s.baseIso}, สี ${s.gamma}`
+      });
+    }
+
+    return items;
+  }
+
+  function calculateStorageStats() {
+    const s = state.settings;
+    const codec = String(s.codec || '');
+    const res = String(s.resolution || '');
+    const effFps = getEffectiveFps();
+
+    let baseMbps = 240;
+    if (codec.includes('X-OCN XT')) baseMbps = 1850;
+    else if (codec.includes('X-OCN ST')) baseMbps = 1150;
+    else if (codec.includes('X-OCN LT')) baseMbps = 650;
+    else if (codec.includes('XAVC H-I HQ')) baseMbps = 960;
+    else if (codec.includes('XAVC H-I SQ')) baseMbps = 600;
+    else if (codec.includes('ProRes 4444')) baseMbps = 1050;
+    else if (codec.includes('ProRes 422 HQ')) baseMbps = 700;
+    else if (codec.includes('16-bit RAW') || codec.includes('12-bit FS RAW')) baseMbps = 1350;
+    else if (codec.includes('XAVC-I') || codec.includes('XAVC S-I')) baseMbps = 240;
+    else if (codec.includes('XAVC-L') || codec.includes('XAVC HS') || codec.includes('100M')) baseMbps = 100;
+    else if (codec.includes('60M')) baseMbps = 60;
+    else if (codec.includes('50M')) baseMbps = 50;
+
+    let resMul = 1.0;
+    if (res.includes('8.6K') || res.includes('8.2K') || res.includes('8K')) resMul = 2.0;
+    else if (res.includes('6K') || res.includes('5.8K')) resMul = 1.45;
+    else if (res.includes('HD')) resMul = 0.35;
+
+    const mbps = Math.round(baseMbps * resMul * (effFps / 24));
+    const mbs = (mbps / 8).toFixed(1);
+    const gbHr = Math.max(1, Math.round((mbps / 8) * 3.6));
+    const totalHours1TB = 1000 / gbHr;
+    const h = Math.floor(totalHours1TB);
+    const m = Math.round((totalHours1TB - h) * 60);
+
+    return {
+      mbps,
+      mbs,
+      gbHr,
+      rem1TB: h > 0 ? `${h} ชม. ${m} นาที` : `${m} นาที`
+    };
+  }
+
+  /* ==========================================================================
+     9. TAB 2 RENDERER: QUICK DIT & LIVE MONITOR
+     ========================================================================== */
+  function renderTab2QuickDit() {
+    const cam = getCam();
+    const s = state.settings;
+    const effFps = getEffectiveFps();
+    const clipCode = formatClipCode();
+
+    document.getElementById('mon-cam-label').textContent = cam.short;
+    document.getElementById('mon-clip-label').textContent = clipCode;
+    document.getElementById('q-clip-preview').textContent = clipCode;
+    document.getElementById('q-cam-id-input').value = state.fileNaming.camId;
+    document.getElementById('q-reel-num-input').value = state.fileNaming.reel;
+    document.getElementById('q-clip-num-input').value = state.fileNaming.clip;
+
+    document.getElementById('mon-tc-label').textContent = `TC ${formatSmpteTc(state.tcFrames, effFps)}`;
+    const recDot = document.getElementById('mon-rec-dot');
+    const recText = document.getElementById('mon-rec-text');
+    const shell = document.getElementById('canvas-shell');
+    recDot.classList.toggle('is-rec', state.recording);
+    recText.textContent = state.recording ? 'REC ●' : 'STBY';
+    recText.style.color = state.recording ? '#ef4444' : '#22c55e';
+    shell.classList.toggle('is-rec', state.recording);
+
+    document.getElementById('fc-legend-card').classList.toggle('hidden', !state.scopes.falseColor);
+
+    const tglLut = document.getElementById('tgl-lut');
+    tglLut.textContent = state.scopes.lut ? `🎨 LUT: ${s.lut}` : '🎨 S-Log3 (ปิด LUT)';
+    tglLut.classList.toggle('active', state.scopes.lut);
+
+    document.getElementById('tgl-fc').classList.toggle('active', state.scopes.falseColor);
+
+    const tglZebra = document.getElementById('tgl-zebra');
+    tglZebra.textContent = state.scopes.zebras ? `🦓 Zebra (${s.zebraLevel === 'OFF' ? '70%' : s.zebraLevel})` : '🦓 Zebra';
+    tglZebra.classList.toggle('active', state.scopes.zebras);
+
+    const tglGuide = document.getElementById('tgl-guide');
+    tglGuide.textContent = state.scopes.guide && s.frameGuide !== 'OFF' ? `📐 Guide: ${s.frameGuide}` : '📐 Frame Guide';
+    tglGuide.classList.toggle('active', state.scopes.guide && s.frameGuide !== 'OFF');
+
+    document.getElementById('tgl-wave').classList.toggle('active', state.scopes.waveform);
+
+    const tglRec = document.getElementById('tgl-rec');
+    tglRec.textContent = state.recording ? '■ หยุดบันทึก (STOP REC)' : '● REC / Timecode Run';
+    tglRec.classList.toggle('active', state.recording);
+
+    document.getElementById('vf-hud-top').innerHTML = `
+      <div class="vf-tag"><span>FILE</span>${clipCode}</div>
+      <div class="vf-tag"><span>CODEC</span>${s.codec}</div>
+      <div class="vf-tag"><span>LUT</span>${state.scopes.lut ? s.lut : 'OFF (LOG)'}</div>
+    `;
+    const fpsBadge = s.sqFps !== 'Off' ? `S&Q ${s.sqFps} (Base ${s.fps})` : `${s.fps} fps`;
+    document.getElementById('vf-hud-bot').innerHTML = `
+      <div class="vf-tag"><span>FPS</span>${fpsBadge}</div>
+      <div class="vf-tag"><span>SHUTTER</span>${s.shutter}</div>
+      <div class="vf-tag"><span>ISO</span>${s.iso} (Base ${s.baseIso})</div>
+      <div class="vf-tag"><span>WB</span>${s.wb}K</div>
+    `;
+
+    const insights = evaluateDitInsights();
+    document.getElementById('dit-insight-list').innerHTML = insights.map(it => {
+      const cls = it.type === 'ok' ? 'insight-ok' : it.type === 'warn' ? 'insight-warn' : 'insight-err';
+      const icon = it.type === 'ok' ? '✅' : it.type === 'warn' ? '⚠️' : '🚨';
+      return `
+        <div class="insight-item ${cls}">
+          <span>${icon}</span>
+          <div><strong>[${it.badge}]</strong> ${it.text}</div>
+        </div>
+      `;
+    }).join('');
+
+    const st = calculateStorageStats();
+    const cardsHtml = `
+      <div class="q-card">
+        <div class="q-card-top">
+          <div class="q-card-title">1. เฟรมเรต &amp; สโลว์โมชัน (Project FPS &amp; S&amp;Q)</div>
+          <span class="q-val-badge">${fpsBadge}</span>
+        </div>
+        <div>
+          <div class="q-sub-label">Project FPS (เฟรมเรตหลักของงาน):</div>
+          <div class="opt-pills-wrap">
+            ${cam.specs.fpsOptions.map(f => `
+              <button type="button" class="q-pill ${Number(s.fps) === f ? 'active' : ''}" data-q-set="fps" data-q-val="${f}">
+                ${f} fps
+              </button>
+            `).join('')}
+          </div>
+        </div>
+        <div>
+          <div class="q-sub-label">S&amp;Q Slow-Mo FPS (ถ่ายภาพสโลว์โมชัน):</div>
+          <div class="opt-pills-wrap">
+            ${cam.specs.sqOptions.map(sq => `
+              <button type="button" class="q-pill ${s.sqFps === sq ? 'cyan-active' : ''}" data-q-set="sqFps" data-q-val="${encodeURIComponent(sq)}">
+                ${sq === 'Off' ? 'Off (ปกติ)' : sq}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+        <button type="button" class="menu-path-jump" data-jump-key="fps">
+          📍 ตำแหน่งเมนู: ${getExactMenuPathText(cam, 'fps')} →
+        </button>
+      </div>
+
+      <div class="q-card">
+        <div class="q-card-top">
+          <div class="q-card-title">2. Base ISO &amp; Exposure Index (EI)</div>
+          <span class="q-val-badge">Base ${s.baseIso} / EI ${s.iso}</span>
+        </div>
+        <div>
+          <div class="q-sub-label">สลับวงจร Dual Base ISO (กดปุ่มเดียว):</div>
+          <div class="opt-pills-wrap">
+            ${cam.specs.baseIsos.map((b, idx) => `
+              <button type="button" class="q-pill ${Number(s.baseIso) === b ? 'cyan-active' : ''}" data-q-set="baseIso" data-q-val="${b}">
+                ${idx === 0 ? '☀️ Low Base' : '🌙 High Base'}: ISO ${b}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+        <div>
+          <div class="q-sub-label">ปรับค่า EI / ISO Steps:</div>
+          <div class="opt-pills-wrap">
+            ${cam.specs.isoOptions.map(val => `
+              <button type="button" class="q-pill ${Number(s.iso) === val ? 'active' : ''}" data-q-set="iso" data-q-val="${val}">
+                ${val}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+        <button type="button" class="menu-path-jump" data-jump-key="baseIso">
+          📍 ตำแหน่งเมนู: ${getExactMenuPathText(cam, 'baseIso')} →
+        </button>
+      </div>
+
+      <div class="q-card">
+        <div class="q-card-top">
+          <div class="q-card-title">3. Shutter Angle / Speed &amp; รูรับแสง (Iris)</div>
+          <span class="q-val-badge">${s.shutter} &bull; ${s.iris}</span>
+        </div>
+        <div>
+          <div class="q-sub-label">Shutter (180.0° มาตรฐานภาพยนตร์ / 172.8° กันไฟ 50Hz กะพริบ):</div>
+          <div class="opt-pills-wrap">
+            ${cam.specs.shutterOptions.map(sh => `
+              <button type="button" class="q-pill ${s.shutter === sh ? 'active' : ''}" data-q-set="shutter" data-q-val="${encodeURIComponent(sh)}">
+                ${sh}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+        <div>
+          <div class="q-sub-label">รูรับแสงเลนส์ (Iris / T-Stop):</div>
+          <div class="opt-pills-wrap">
+            ${cam.specs.irisOptions.map(ir => `
+              <button type="button" class="q-pill ${s.iris === ir ? 'cyan-active' : ''}" data-q-set="iris" data-q-val="${encodeURIComponent(ir)}">
+                ${ir}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+        <button type="button" class="menu-path-jump" data-jump-key="shutter">
+          📍 ตำแหน่งเมนู: ${getExactMenuPathText(cam, 'shutter')} →
+        </button>
+      </div>
+
+      <div class="q-card">
+        <div class="q-card-top">
+          <div class="q-card-title">4. ฟิลเตอร์ลดแสง (Electronic Variable ND)</div>
+          <span class="q-val-badge">${s.nd}</span>
+        </div>
+        ${cam.hasBuiltInNd ? `
+          <div class="opt-pills-wrap">
+            ${cam.specs.ndOptions.map(ndOpt => `
+              <button type="button" class="q-pill ${s.nd === ndOpt ? 'active' : ''}" data-q-set="nd" data-q-val="${encodeURIComponent(ndOpt)}">
+                ${ndOpt}
+              </button>
+            `).join('')}
+          </div>
+        ` : `
+          <div class="nd-notice-box">
+            <strong>ℹ️ หมายเหตุ:</strong> กล้องรุ่น <strong>${cam.short}</strong> ไม่มีระบบ Electronic Variable ND ในตัวบอดี้ (ต้องใส่ฟิลเตอร์ ND หน้าเลนส์) — เลือกบันทึกค่า ND เพื่อดูผลแสงบนมอนิเตอร์ได้:
+            <div class="opt-pills-wrap" style="margin-top:8px;">
+              ${cam.specs.ndOptions.map(ndOpt => `
+                <button type="button" class="q-pill ${s.nd === ndOpt ? 'active' : ''}" data-q-set="nd" data-q-val="${encodeURIComponent(ndOpt)}">
+                  ${ndOpt}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `}
+        <button type="button" class="menu-path-jump" data-jump-key="nd">
+          📍 ตำแหน่งเมนู: ${getExactMenuPathText(cam, 'nd')} →
+        </button>
+      </div>
+
+      <div class="q-card">
+        <div class="q-card-top">
+          <div class="q-card-title">5. White Balance &amp; Tint (อุณหภูมิสี)</div>
+          <span class="q-val-badge">${s.wb}K &bull; Tint ${s.tint >= 0 ? '+' + s.tint : s.tint}</span>
+        </div>
+        <div class="opt-pills-wrap">
+          <button type="button" class="q-pill ${Number(s.wb) === 3200 ? 'active' : ''}" data-q-set="wb" data-q-val="3200">💡 3200K Tungsten</button>
+          <button type="button" class="q-pill ${Number(s.wb) === 4300 ? 'active' : ''}" data-q-set="wb" data-q-val="4300">🏢 4300K Fluores.</button>
+          <button type="button" class="q-pill ${Number(s.wb) === 5600 ? 'active' : ''}" data-q-set="wb" data-q-val="5600">☀️ 5600K Daylight</button>
+          <button type="button" class="q-pill ${Number(s.wb) === 6500 ? 'active' : ''}" data-q-set="wb" data-q-val="6500">☁️ 6500K Shade</button>
+        </div>
+        <div class="stepper-row">
+          <span class="mono" style="font-size:12px;color:var(--text-muted);">2500K</span>
+          <input id="wb-kelvin-slider" class="wb-slider" type="range" min="2500" max="9000" step="100" value="${s.wb}" />
+          <span class="mono" style="font-size:12px;color:var(--text-muted);">9000K</span>
+        </div>
+        <div class="stepper-row" style="justify-content:space-between;">
+          <span style="font-size:12.5px;color:var(--text-sub);font-weight:700;">ชดเชย Tint (Green / Magenta):</span>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <button type="button" class="step-btn" data-tint-delta="-1">−</button>
+            <span class="mono" style="min-width:54px;text-align:center;font-weight:800;">${s.tint >= 0 ? '+' + s.tint : s.tint} CC</span>
+            <button type="button" class="step-btn" data-tint-delta="1">+</button>
+          </div>
+        </div>
+        <button type="button" class="menu-path-jump" data-jump-key="wb">
+          📍 ตำแหน่งเมนู: ${getExactMenuPathText(cam, 'wb')} →
+        </button>
+      </div>
+
+      <div class="q-card">
+        <div class="q-card-top">
+          <div class="q-card-title">6. โปรไฟล์สี (Gamma / Log &amp; Monitor LUT)</div>
+          <span class="q-val-badge">${s.gamma.split('/')[0].trim()}</span>
+        </div>
+        <div>
+          <div class="q-sub-label">Gamma / Color Space (รูปแบบสัญญาณที่บันทึก):</div>
+          <div class="opt-pills-wrap">
+            ${cam.specs.gammaOptions.map(gm => `
+              <button type="button" class="q-pill ${s.gamma === gm ? 'active' : ''}" data-q-set="gamma" data-q-val="${encodeURIComponent(gm)}">
+                ${gm}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+        <div>
+          <div class="q-sub-label">Monitor Viewing LUT (แสดงผลบนจอมอนิเตอร์):</div>
+          <div class="opt-pills-wrap">
+            ${cam.specs.lutOptions.map(lt => `
+              <button type="button" class="q-pill ${s.lut === lt ? 'cyan-active' : ''}" data-q-set="lut" data-q-val="${encodeURIComponent(lt)}">
+                ${lt}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+        <button type="button" class="menu-path-jump" data-jump-key="gamma">
+          📍 ตำแหน่งเมนู: ${getExactMenuPathText(cam, 'gamma')} →
+        </button>
+      </div>
+
+      <div class="q-card">
+        <div class="q-card-top">
+          <div class="q-card-title">7. รูปแบบไฟล์ &amp; คำนวณพื้นที่การ์ด (Codec &amp; Bitrate)</div>
+          <span class="q-val-badge">${st.mbps} Mbps</span>
+        </div>
+        <div>
+          <div class="q-sub-label">Recording Codec:</div>
+          <div class="opt-pills-wrap">
+            ${cam.specs.codecs.map(cd => `
+              <button type="button" class="q-pill ${s.codec === cd ? 'active' : ''}" data-q-set="codec" data-q-val="${encodeURIComponent(cd)}">
+                ${cd}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+        <div>
+          <div class="q-sub-label">Resolution / Scan Mode:</div>
+          <div class="opt-pills-wrap">
+            ${cam.specs.resolutions.map(rs => `
+              <button type="button" class="q-pill ${s.resolution === rs ? 'cyan-active' : ''}" data-q-set="resolution" data-q-val="${encodeURIComponent(rs)}">
+                ${rs}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+        <div class="storage-summary-strip">
+          <div class="st-metric"><div class="k">Bitrate</div><div class="v">${st.mbps} Mbps</div></div>
+          <div class="st-metric"><div class="k">Data Rate</div><div class="v">${st.mbs} MB/s</div></div>
+          <div class="st-metric"><div class="k">กินพื้นที่ / ชม.</div><div class="v">${st.gbHr} GB/hr</div></div>
+          <div class="st-metric"><div class="k">การ์ด 1TB ถ่ายได้</div><div class="v" style="color:var(--ok-green);">${st.rem1TB}</div></div>
+        </div>
+        <button type="button" class="menu-path-jump" data-jump-key="codec">
+          📍 ตำแหน่งเมนู: ${getExactMenuPathText(cam, 'codec')} →
+        </button>
+      </div>
+    `;
+
+    document.getElementById('quick-cards-container').innerHTML = cardsHtml;
+    drawLiveCanvasFrame();
+  }
+
+  /* ==========================================================================
+     10. TAB 3 RENDERER: DIT CORE MENU SIMULATOR
+     ========================================================================== */
+  const QUICK_MENU_SHORTCUTS = [
+    { key: 'fps', label: '🎬 FPS' },
+    { key: 'sqFps', label: '⚡ S&Q' },
+    { key: 'baseIso', label: '🌙 Base ISO' },
+    { key: 'shutter', label: '⏱️ Shutter' },
+    { key: 'wb', label: '🌡️ WB/Kelvin' },
+    { key: 'gamma', label: '🎨 S-Log3/Color' },
+    { key: 'lut', label: '🖥️ LUT' },
+    { key: 'nd', label: '🕶️ ND' },
+    { key: 'codec', label: '🎞️ Codec' },
+    { key: 'tcMode', label: '⏲️ Timecode' },
+    { key: 'mediaAction', label: '💾 Media/Format' }
+  ];
+
+  function renderQuickJumpStripHtml() {
+    return `
+      <div class="osd-quick-jump-strip">
+        <span class="osd-quick-label">กระโดดไปตั้งค่าไวในเมนู:</span>
+        ${QUICK_MENU_SHORTCUTS.map(sc => `
+          <button type="button" class="osd-jump-chip" data-osd-direct-key="${sc.key}">${sc.label}</button>
+        `).join('')}
+      </div>
+    `;
+  }
+
+  function renderTab3RealMenu() {
+    const cam = getCam();
+    const s = state.settings;
+    const schema = buildMenuSchema(cam);
+    state.menuTabIdx = Math.max(0, Math.min(state.menuTabIdx, schema.length - 1));
+    const clipCode = formatClipCode();
+
+    let activeItem = null;
+    let breadcrumb = '';
+
+    if (state.osdSubMode === 'status') {
+      breadcrumb = `${cam.name} > STATUS SCREEN [File: ${clipCode}]`;
+      document.getElementById('menu-helper-path').textContent = breadcrumb;
+      document.getElementById('menu-helper-desc').textContent =
+        `หน้าจอสถานะรวมของ ${cam.name} (รหัสไฟล์ปัจจุบัน ${clipCode}) — คลิกที่บรรทัดใดก็ได้เพื่อกระโดดไปยังหมวดนั้นใน DIT Core Menu`;
+    } else if (cam.uiStyle === 'cinema-osd' || cam.uiStyle === 'xdcam-fs5') {
+      const tab = schema[state.menuTabIdx];
+      state.menuItemIdx = Math.max(0, Math.min(state.menuItemIdx, tab.items.length - 1));
+      activeItem = tab.items[state.menuItemIdx];
+      breadcrumb = `DIT CORE MENU [${tab.pageTag}] > ${tab.label} > ${activeItem ? activeItem.label : ''} • File: ${clipCode}`;
+    } else if (cam.uiStyle === 'vertical-alpha') {
+      const tab = schema[state.menuTabIdx];
+      state.menuSubIdx = Math.max(0, Math.min(state.menuSubIdx, tab.subs.length - 1));
+      const sub = tab.subs[state.menuSubIdx];
+      state.menuItemIdx = Math.max(0, Math.min(state.menuItemIdx, sub.items.length - 1));
+      activeItem = sub.items[state.menuItemIdx];
+      breadcrumb = `DIT CORE MENU [${tab.pageTag}] > ${tab.label} > ${sub.label} > ${activeItem ? activeItem.label : ''} • File: ${clipCode}`;
+    } else {
+      const tab = schema[state.menuTabIdx];
+      state.menuPageIdx = Math.max(0, Math.min(state.menuPageIdx, tab.pages.length - 1));
+      const pg = tab.pages[state.menuPageIdx];
+      state.menuItemIdx = Math.max(0, Math.min(state.menuItemIdx, pg.items.length - 1));
+      activeItem = pg.items[state.menuItemIdx];
+      breadcrumb = `DIT CORE MENU > ${tab.label} (${pg.pageNum}) > ${activeItem ? activeItem.label : ''} • File: ${clipCode}`;
+    }
+
+    if (state.osdSubMode === 'menu') {
+      document.getElementById('menu-helper-path').textContent = breadcrumb;
+      document.getElementById('menu-helper-desc').textContent = activeItem
+        ? (SETTING_EXPLANATIONS[activeItem.key] || 'เลือกรายการตั้งค่าที่ต้องการปรับเปลี่ยน')
+        : '';
+    }
+
+    const screen = document.getElementById('real-camera-screen');
+    const supportsStatusTab = cam.uiStyle === 'cinema-osd' || cam.uiStyle === 'xdcam-fs5';
+
+    const headerSubTabsHtml = supportsStatusTab ? `
+      <div class="osd-submode-tabs">
+        <button type="button" class="osd-subtab ${state.osdSubMode === 'menu' ? 'active' : ''}" data-osd-submode="menu">
+          DIT CORE MENU
+        </button>
+        <button type="button" class="osd-subtab ${state.osdSubMode === 'status' ? 'active' : ''}" data-osd-submode="status">
+          STATUS SCREEN
+        </button>
+      </div>
+    ` : `<span class="mono" style="font-size:12px;color:var(--dit-cyan);">${cam.menuOsLabel}</span>`;
+
+    if (state.osdSubMode === 'status') {
+      const st = calculateStorageStats();
+      screen.innerHTML = `
+        <div class="osd-screen-header">
+          <div class="osd-screen-title">${cam.name} &mdash; STATUS / PROJECT INFO (${clipCode})</div>
+          ${headerSubTabsHtml}
+        </div>
+        ${renderQuickJumpStripHtml()}
+        <div class="status-screen-grid">
+          <div class="status-panel-box">
+            <h4>EXPOSURE &amp; SENSOR (คลิกเพื่อแก้ไขในเมนู)</h4>
+            <div class="status-line" data-st-jump="eiMode"><span>Exposure Mode</span><span>${s.eiMode} ▸</span></div>
+            <div class="status-line" data-st-jump="baseIso"><span>Base ISO</span><span>ISO ${s.baseIso} ▸</span></div>
+            <div class="status-line" data-st-jump="iso"><span>Active ISO / EI</span><span>ISO ${s.iso} ▸</span></div>
+            <div class="status-line" data-st-jump="shutter"><span>Shutter</span><span>${s.shutter} ▸</span></div>
+            <div class="status-line" data-st-jump="iris"><span>Iris / Aperture</span><span>${s.iris} ▸</span></div>
+            <div class="status-line" data-st-jump="nd"><span>ND Filter</span><span>${s.nd} ▸</span></div>
+            <div class="status-line" data-st-jump="wb"><span>White Balance</span><span>${s.wb}K (Tint ${s.tint >= 0 ? '+' + s.tint : s.tint}) ▸</span></div>
+          </div>
+          <div class="status-panel-box">
+            <h4>PROJECT &amp; RECORDING</h4>
+            <div class="status-line" data-st-jump="codec"><span>Recording Codec</span><span>${s.codec} ▸</span></div>
+            <div class="status-line" data-st-jump="resolution"><span>Resolution / Scan</span><span>${s.resolution} ▸</span></div>
+            <div class="status-line" data-st-jump="fps"><span>Project FPS</span><span>${s.fps} fps ▸</span></div>
+            <div class="status-line" data-st-jump="sqFps"><span>S&amp;Q Slow-Mo</span><span>${s.sqFps} ▸</span></div>
+            <div class="status-line"><span>Bitrate / 1TB Card</span><span>${st.mbps} Mbps (${st.rem1TB})</span></div>
+          </div>
+          <div class="status-panel-box">
+            <h4>COLOR &amp; MONITORING</h4>
+            <div class="status-line" data-st-jump="gamma"><span>Gamma / Color Space</span><span>${s.gamma} ▸</span></div>
+            <div class="status-line" data-st-jump="lut"><span>Viewing LUT</span><span>${state.scopes.lut ? s.lut : 'OFF (Log)'} ▸</span></div>
+            <div class="status-line" data-st-jump="frameGuide"><span>Frame Guides</span><span>${s.frameGuide} ▸</span></div>
+            <div class="status-line" data-st-jump="zebraLevel"><span>Zebra IRE</span><span>${s.zebraLevel} ▸</span></div>
+          </div>
+          <div class="status-panel-box">
+            <h4>FILE ID, TIMECODE &amp; MEDIA</h4>
+            <div class="status-line"><span>Active Clip / Reel ID</span><span>${clipCode}</span></div>
+            <div class="status-line" data-st-jump="tcMode"><span>Timecode Run Mode</span><span>${s.tcMode} ▸</span></div>
+            <div class="status-line" data-st-jump="audioCh"><span>Audio Format</span><span>${s.audioCh} ▸</span></div>
+            <div class="status-line" data-st-jump="mediaAction"><span>Media Slot Mode</span><span>${s.mediaAction} ▸</span></div>
+          </div>
+        </div>
+        <div class="osd-screen-footer">
+          <span>DIT Core Menu • คลิกที่บรรทัดใดก็ได้บนหน้า Status เพื่อกระโดดไปยังหน้านั้น</span>
+          <span>FILE: ${clipCode}</span>
+        </div>
+      `;
+      return;
+    }
+
+    if (cam.uiStyle === 'cinema-osd' || cam.uiStyle === 'xdcam-fs5') {
+      const tab = schema[state.menuTabIdx];
+      screen.innerHTML = `
+        <div class="osd-screen-header">
+          <div class="osd-screen-title">${cam.name} &mdash; ${tab.label} [${tab.pageTag}]</div>
+          ${headerSubTabsHtml}
+        </div>
+        ${renderQuickJumpStripHtml()}
+        <div class="osd-screen-body">
+          <div class="osd-col-cats">
+            ${schema.map((t, idx) => `
+              <button type="button" class="osd-cat-btn ${idx === state.menuTabIdx ? 'active' : ''}" data-m-tab="${idx}">
+                ${t.label} <span class="mono" style="font-size:11px;opacity:0.75;">(${t.pageTag})</span>
+              </button>
+            `).join('')}
+          </div>
+          <div class="osd-col-items">
+            ${tab.items.map((item, idx) => {
+              const valText = item.fmt ? item.fmt(s[item.key]) : s[item.key];
+              const isFocus = idx === state.menuItemIdx;
+              const isGlow = state.highlightKey === item.key;
+              return `
+                <div class="menu-row ${isFocus ? 'focused' : ''} ${isGlow ? 'highlight-pulse' : ''}" data-m-row="${idx}" data-m-key="${item.key}">
+                  <span>${item.label}</span>
+                  <span class="menu-row-val">${valText}</span>
+                </div>
+              `;
+            }).join('')}
+          </div>
+          <div class="osd-col-values">
+            <div class="mono" style="font-size:11.5px;color:var(--dit-cyan);font-weight:800;">เลือกค่าที่ต้องการเปลี่ยน:</div>
+            <div style="font-size:15px;font-weight:800;color:#fff;">${activeItem ? activeItem.label : ''}</div>
+            ${activeItem ? `<div class="val-inspector-hint">${SETTING_EXPLANATIONS[activeItem.key] || ''}</div>` : ''}
+            ${activeItem ? activeItem.options.map(opt => {
+              const label = activeItem.fmt ? activeItem.fmt(opt) : opt;
+              const isSel = String(opt) === String(s[activeItem.key]);
+              return `<button type="button" class="osd-val-btn ${isSel ? 'selected' : ''}" data-pick-key="${activeItem.key}" data-pick-val="${encodeURIComponent(String(opt))}">${label}</button>`;
+            }).join('') : ''}
+          </div>
+        </div>
+        <div class="osd-screen-footer">
+          <span>${cam.menuOsLabel} • ${tab.pageTag} • File: ${clipCode}</span>
+          <span>คลิกหมวดซ้าย &rarr; เลือกรายการกลาง &rarr; กดค่าขวา</span>
+        </div>
+      `;
+      return;
+    }
+
+    if (cam.uiStyle === 'vertical-alpha') {
+      const tab = schema[state.menuTabIdx];
+      const sub = tab.subs[state.menuSubIdx];
+      screen.innerHTML = `
+        <div class="osd-screen-header" style="border-bottom-color:${tab.color};">
+          <div class="osd-screen-title" style="color:${tab.color};">■ ${cam.name} &mdash; ${tab.label} [${tab.pageTag}] &rsaquo; ${sub.label}</div>
+          ${headerSubTabsHtml}
+        </div>
+        ${renderQuickJumpStripHtml()}
+        <div class="osd-screen-body">
+          <div class="vtab-rail">
+            ${schema.map((t, idx) => `
+              <button type="button" class="vtab-item ${idx === state.menuTabIdx ? 'active' : ''}"
+                style="border-left-color:${idx === state.menuTabIdx ? t.color : 'transparent'};"
+                data-m-tab="${idx}">
+                <span style="color:${t.color};">■</span>
+                <span>${t.label}</span>
+              </button>
+            `).join('')}
+          </div>
+          <div class="vsub-rail">
+            ${tab.subs.map((sb, sIdx) => `
+              <button type="button" class="vsub-item ${sIdx === state.menuSubIdx ? 'active' : ''}" data-m-sub="${sIdx}">
+                ${sIdx + 1}. ${sb.label}
+              </button>
+            `).join('')}
+          </div>
+          <div style="flex:1;padding:16px;overflow-y:auto;">
+            ${renderMenuDrawerRows(sub.items)}
+          </div>
+        </div>
+        <div class="osd-screen-footer">
+          <span>${cam.menuOsLabel} • ${tab.pageTag} • File: ${clipCode}</span>
+          <span>คลิกรายการตั้งค่าเพื่อเปิดตัวเลือกค่า</span>
+        </div>
+      `;
+      return;
+    }
+
+    const hTab = schema[state.menuTabIdx];
+    const hPage = hTab.pages[state.menuPageIdx];
+    screen.innerHTML = `
+      <div class="osd-screen-header" style="border-bottom-color:${hTab.color};">
+        <div class="osd-screen-title">${cam.name} &mdash; ${hTab.label} (${hPage.pageNum})</div>
+        ${headerSubTabsHtml}
+      </div>
+      ${renderQuickJumpStripHtml()}
+      <div class="htab-strip">
+        ${schema.map((t, idx) => `
+          <button type="button" class="htab-item ${idx === state.menuTabIdx ? 'active' : ''}"
+            style="border-bottom-color:${idx === state.menuTabIdx ? t.color : 'transparent'};"
+            data-m-tab="${idx}">
+            ${t.label}
+          </button>
+        `).join('')}
+      </div>
+      <div class="hpage-bar">
+        <span style="font-weight:800;color:var(--sony-orange);">${hPage.pageNum} &mdash; ${hPage.title}</span>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          ${hTab.pages.map((pg, pIdx) => `
+            <button type="button" class="hpage-pill ${pIdx === state.menuPageIdx ? 'active' : ''}" data-m-page="${pIdx}">
+              ${pg.pageNum.replace('Page ', '')}
+            </button>
+          `).join('')}
+        </div>
+      </div>
+      <div style="flex:1;padding:16px 18px;overflow-y:auto;">
+        ${renderMenuDrawerRows(hPage.items)}
+      </div>
+      <div class="osd-screen-footer">
+        <span>${cam.menuOsLabel} • ${hPage.pageNum} • File: ${clipCode}</span>
+        <span>คลิกแถวรายการเพื่อเลือกค่าที่ต้องการ</span>
+      </div>
+    `;
+  }
+
+  function renderMenuDrawerRows(items) {
+    const s = state.settings;
+    return items.map((item, idx) => {
+      const valText = item.fmt ? item.fmt(s[item.key]) : s[item.key];
+      const isFocus = idx === state.menuItemIdx;
+      const isOpen = state.openDrawerKey === item.key;
+      const isGlow = state.highlightKey === item.key;
+
+      const drawerHtml = isOpen ? `
+        <div class="inline-drawer">
+          ${item.options.map(opt => {
+            const label = item.fmt ? item.fmt(opt) : opt;
+            const isSel = String(opt) === String(s[item.key]);
+            return `<button type="button" class="osd-val-btn ${isSel ? 'selected' : ''}" data-pick-key="${item.key}" data-pick-val="${encodeURIComponent(String(opt))}">${label}</button>`;
+          }).join('')}
+        </div>
+      ` : '';
+
+      return `
+        <div class="menu-row ${isFocus ? 'focused' : ''} ${isGlow ? 'highlight-pulse' : ''}" data-m-row="${idx}" data-m-key="${item.key}">
+          <span>${item.label}</span>
+          <span class="menu-row-val">${valText} ▾</span>
+        </div>
+        ${drawerHtml}
+      `;
+    }).join('');
+  }
+
+  function stepRealMenuNav(dir) {
+    const cam = getCam();
+    const schema = buildMenuSchema(cam);
+
+    if (dir === 'back') {
+      if (state.openDrawerKey) {
+        state.openDrawerKey = null;
+        renderTab3RealMenu();
+      } else {
+        switchTab(2);
+      }
+      return;
+    }
+
+    if (state.osdSubMode !== 'menu') {
+      state.osdSubMode = 'menu';
+      renderTab3RealMenu();
+      return;
+    }
+
+    let items = [];
+    if (cam.uiStyle === 'cinema-osd' || cam.uiStyle === 'xdcam-fs5') {
+      items = schema[state.menuTabIdx].items;
+    } else if (cam.uiStyle === 'vertical-alpha') {
+      items = schema[state.menuTabIdx].subs[state.menuSubIdx].items;
+    } else {
+      items = schema[state.menuTabIdx].pages[state.menuPageIdx].items;
+    }
+
+    const active = items[state.menuItemIdx];
+
+    if (dir === 'up') {
+      state.openDrawerKey = null;
+      state.menuItemIdx = (state.menuItemIdx - 1 + items.length) % items.length;
+    } else if (dir === 'down') {
+      state.openDrawerKey = null;
+      state.menuItemIdx = (state.menuItemIdx + 1) % items.length;
+    } else if (dir === 'left') {
+      state.openDrawerKey = null;
+      state.menuTabIdx = (state.menuTabIdx - 1 + schema.length) % schema.length;
+      state.menuSubIdx = 0;
+      state.menuPageIdx = 0;
+      state.menuItemIdx = 0;
+    } else if (dir === 'right') {
+      state.openDrawerKey = null;
+      state.menuTabIdx = (state.menuTabIdx + 1) % schema.length;
+      state.menuSubIdx = 0;
+      state.menuPageIdx = 0;
+      state.menuItemIdx = 0;
+    } else if (dir === 'set' && active) {
+      if (cam.uiStyle === 'cinema-osd' || cam.uiStyle === 'xdcam-fs5') {
+        const cur = state.settings[active.key];
+        const idx = Math.max(0, active.options.findIndex(o => String(o) === String(cur)));
+        const next = active.options[(idx + 1) % active.options.length];
+        setCameraSetting(active.key, next);
+        return;
+      } else {
+        state.openDrawerKey = state.openDrawerKey === active.key ? null : active.key;
+      }
+    }
+
+    renderTab3RealMenu();
+  }
+
+  /* ==========================================================================
+     11. TAB 4 RENDERER: MENU FINDER, ON-SET DIT DRILL & DIT REPORT
+     ========================================================================== */
+  function getCurrentDrill() {
+    return DIT_DRILLS[state.drillIdx % DIT_DRILLS.length];
+  }
+
+  function applyDrillTarget(drill) {
+    const cam = getCam();
+    const t = drill.target || {};
+    if (t.fps !== undefined) {
+      state.settings.fps = cam.specs.fpsOptions.includes(t.fps) ? t.fps : cam.specs.fpsOptions[0];
+    }
+    if (t.sqFps !== undefined) state.settings.sqFps = t.sqFps;
+    if (t.useMaxSq) {
+      state.settings.sqFps = cam.specs.sqOptions[cam.specs.sqOptions.length - 1];
+    }
+    if (t.shutter !== undefined) {
+      if (cam.specs.shutterOptions.includes(t.shutter)) {
+        state.settings.shutter = t.shutter;
+      } else if (t.shutter === '180.0°' && cam.specs.shutterOptions.includes('1/250s')) {
+        state.settings.shutter = '1/250s';
+      }
+    }
+    if (t.wb !== undefined) state.settings.wb = t.wb;
+    if (t.gamma !== undefined && cam.specs.gammaOptions.includes(t.gamma)) {
+      state.settings.gamma = t.gamma;
+    }
+    if (t.lut !== undefined) state.settings.lut = t.lut;
+    if (t.lutOn !== undefined) state.scopes.lut = Boolean(t.lutOn);
+    if (t.useHighBase) {
+      const hb = cam.specs.baseIsos[cam.specs.baseIsos.length - 1];
+      state.settings.baseIso = hb;
+      state.settings.iso = hb;
+    }
+    if (t.camId !== undefined) state.fileNaming.camId = t.camId;
+    if (t.reel !== undefined) state.fileNaming.reel = t.reel;
+    if (t.clip !== undefined) state.fileNaming.clip = t.clip;
+    if (t.frameGuide !== undefined) {
+      state.settings.frameGuide = t.frameGuide;
+      state.scopes.guide = true;
+    }
+    if (t.zebraOn) {
+      state.scopes.zebras = true;
+      if (state.settings.zebraLevel === 'OFF') state.settings.zebraLevel = '70%';
+    }
+
+    showToast(`⚡ ตั้งค่าตามโจทย์ "${drill.title}" เรียบร้อยแล้ว`);
+    renderTab4FinderAndReport();
+  }
+
+  function verifyCurrentDrill() {
+    const cam = getCam();
+    const drill = getCurrentDrill();
+    const allMet = drill.checks.every(ch => ch.pass(state.settings, state.scopes, cam, state.fileNaming));
+    if (allMet) {
+      if (!state.drillCompletedIds.includes(drill.id)) {
+        state.drillCompletedIds.push(drill.id);
+      }
+      showToast(`🎉 ผ่านโจทย์ "${drill.title}" สำเร็จ!`);
+    } else {
+      showToast('ยังมีบางเงื่อนไขที่ยังไม่ตรงกับโจทย์ ลองปรับค่าหรือกดปุ่ม Auto-Apply');
+    }
+    renderTab4FinderAndReport();
+  }
+
+  function renderTab4FinderAndReport() {
+    const cam = getCam();
+    const s = state.settings;
+    document.getElementById('finder-cam-name').textContent = cam.name;
+
+    document.getElementById('finder-topic-grid').innerHTML = QA_TOPICS.map(t => {
+      const isActive = !state.finderQuery.trim() && state.finderTopicId === t.id;
+      return `<button type="button" class="topic-btn ${isActive ? 'active' : ''}" data-finder-topic="${t.id}">${t.label}</button>`;
+    }).join('');
+
+    const q = state.finderQuery.trim().toLowerCase();
+    let results = [];
+    if (q) {
+      results = QA_TOPICS.filter(t => {
+        const g = t.guides[cam.uiStyle];
+        const text = `${t.label} ${t.title} ${t.keywords.join(' ')} ${g.path} ${g.steps.join(' ')}`.toLowerCase();
+        return text.includes(q);
+      });
+    } else {
+      const single = QA_TOPICS.find(t => t.id === state.finderTopicId) || QA_TOPICS[0];
+      results = [single];
+    }
+
+    const ansEl = document.getElementById('finder-answer-area');
+    if (!results.length) {
+      ansEl.innerHTML = `
+        <div class="answer-card">
+          <div style="font-weight:800;color:var(--sony-orange);">ไม่พบหัวข้อที่ค้นหา "${esc(state.finderQuery)}"</div>
+          <div style="font-size:13.5px;color:var(--text-sub);">ลองค้นหาคำว่า: <strong>fps, เฟรมเรต, iso, slog, shutter, wb, file, a001, c001</strong> หรือคลิกปุ่มหมวดหมู่ด้านบน</div>
+        </div>
+      `;
+    } else {
+      ansEl.innerHTML = `<div style="display:flex;flex-direction:column;gap:12px;">` + results.map(topic => {
+        const g = topic.guides[cam.uiStyle];
+        return `
+          <div class="answer-card">
+            <div class="answer-title">${topic.title} (${cam.short})</div>
+            <div>
+              <div style="font-size:12px;font-weight:800;color:var(--dit-cyan);margin-bottom:4px;">📍 ตำแหน่งเมนูในกล้องรุ่นนี้:</div>
+              <div class="path-highlight">${g.path}</div>
+            </div>
+            <div>
+              <div style="font-size:12px;font-weight:800;color:var(--dit-cyan);margin-bottom:4px;">📝 ขั้นตอนการตั้งค่า:</div>
+              <ol class="steps-ol">
+                ${g.steps.map(st => `<li>${st}</li>`).join('')}
+              </ol>
+            </div>
+            <div class="tip-callout">
+              <strong>💡 คำแนะนำสำหรับ DIT:</strong> ${g.tip}
+            </div>
+            <button type="button" class="btn-jump-menu" data-jump-key="${topic.settingKey}">
+              ⚡ เปิดไปหน้าเมนูนี้ในกล้องจริง (Jump to Menu)
+            </button>
+          </div>
+        `;
+      }).join('') + `</div>`;
+    }
+
+    // On-Set DIT Drill renderer
+    const drill = getCurrentDrill();
+    const isSolved = state.drillCompletedIds.includes(drill.id);
+    document.getElementById('drill-score-badge').textContent = `ผ่านแล้ว ${state.drillCompletedIds.length} / ${DIT_DRILLS.length} โจทย์`;
+    document.getElementById('drill-scenario-box').innerHTML = `
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
+        <div style="font-size:15.5px;font-weight:800;color:var(--dit-cyan);">${drill.title}</div>
+        <span class="chk-badge" style="background:${isSolved ? 'rgba(34,197,94,0.22)' : 'rgba(255,107,0,0.2)'};color:${isSolved ? '#86efac' : '#ff9d57'};">
+          ${isSolved ? '✓ ผ่านโจทย์นี้แล้ว' : 'กำลังฝึก'}
+        </span>
+      </div>
+      <div style="font-size:13.5px;color:var(--text-sub);">${drill.brief}</div>
+      <div style="font-size:12.5px;color:#cbd5e1;background:var(--bg-input);border:1px solid var(--border);border-radius:8px;padding:9px 12px;">
+        <strong>คำใบ้:</strong> ${drill.hint}
+      </div>
+      <div class="drill-req-list">
+        ${drill.checks.map(ch => {
+          const met = ch.pass(state.settings, state.scopes, cam, state.fileNaming);
+          return `
+            <div class="drill-req-item ${met ? 'met' : 'unmet'}">
+              <span>${ch.label}</span>
+              <strong class="mono" style="font-size:11.5px;">${met ? '✓ ตรงเงื่อนไข' : 'รอตั้งค่า'}</strong>
+            </div>
+          `;
+        }).join('')}
+      </div>
+      <div class="drill-actions-row">
+        <button id="drill-check-btn" class="preset-btn" type="button" style="background:var(--ok-green);color:#090b0f;border-color:var(--ok-green);">✓ ตรวจคำตอบโจทย์นี้</button>
+        <button id="drill-auto-btn" class="preset-btn" type="button" style="border-color:var(--dit-cyan);color:var(--dit-cyan);">⚡ ตั้งค่าตามโจทย์ให้เลย</button>
+        <button id="drill-next-btn" class="preset-btn" type="button">โจทย์ถัดไป →</button>
+      </div>
+    `;
+
+    // Pre-flight checklist
+    const shOk = cam.specs.shutterMode === 'speed' || s.shutter === '180.0°' || s.shutter === '172.8°';
+    const isoOk = cam.specs.baseIsos.includes(Number(s.iso));
+    const lutOk = !/log/i.test(String(s.gamma)) || state.scopes.lut;
+    const audioOk = s.sqFps === 'Off' && !String(s.audioCh).includes('OFF');
+    const bit8Warn = (cam.id === 'a7iii' || cam.id === 'fs5ii') && String(s.gamma).includes('S-Log3') && String(s.codec).includes('8bit');
+
+    const checks = [
+      {
+        pass: shOk,
+        title: `1. กฎความเร็วชัตเตอร์ (Shutter 180° Rule)`,
+        detail: shOk ? `ตั้งค่า ${s.shutter} เหมาะสมสำหรับงานภาพยนตร์` : `ตั้งค่า ${s.shutter} ซึ่งต่างจาก 180.0° มาตรฐาน`
+      },
+      {
+        pass: isoOk,
+        title: `2. ความไวแสง Base ISO & Noise Floor`,
+        detail: isoOk ? `ใช้ Base ISO จริง (${s.iso}) ให้ Dynamic Range สูงสุด` : `ISO ${s.iso} ไม่ตรงกับ Base ISO (${cam.specs.baseIsos.join('/')})`
+      },
+      {
+        pass: lutOk && !bit8Warn,
+        title: `3. โครงสร้างสี & มอนิเตอร์ LUT`,
+        detail: bit8Warn
+          ? `8-bit + S-Log3 เสี่ยง Banding แนะนำวัดแสง +1.3 EV`
+          : lutOk
+          ? `${s.gamma} + LUT (${state.scopes.lut ? s.lut : 'Rec.709'}) พร้อมใช้งาน`
+          : `กำลังถ่าย S-Log3 โดยปิด LUT บนจอมอนิเตอร์`
+      },
+      {
+        pass: audioOk,
+        title: `4. เฟรมเรต & การบันทึกเสียง (Sync Sound)`,
+        detail: audioOk
+          ? `ถ่ายปกติที่ ${s.fps} fps พร้อมบันทึกเสียง ${s.audioCh}`
+          : `เปิด S&Q (${s.sqFps}) หรือปิดเสียงอยู่ (ไฟล์จะไม่มีเสียง MOS)`
+      },
+      {
+        pass: true,
+        title: `5. ชื่อไฟล์ ${formatClipCode()}, การ์ด & Timecode`,
+        detail: `File ${formatClipCode()} • ${s.mediaAction} • TC: ${s.tcMode}`
+      }
+    ];
+
+    document.getElementById('preflight-checklist').innerHTML = checks.map(c => `
+      <div class="chk-row ${c.pass ? 'chk-pass' : 'chk-warn'}">
+        <div>
+          <div style="font-weight:800;">${c.title}</div>
+          <div style="font-size:12.5px;color:var(--text-sub);">${c.detail}</div>
+        </div>
+        <span class="chk-badge">${c.pass ? 'ผ่าน / พร้อมถ่าย' : 'ข้อควรระวัง'}</span>
+      </div>
+    `).join('');
+
+    const rows = getReportDataRows();
+    document.getElementById('report-summary-table').innerHTML = rows.map(([k, v]) => `
+      <tr>
+        <td>${esc(k)}</td>
+        <td>${esc(v)}</td>
+      </tr>
+    `).join('');
+  }
+
+  function getReportDataRows() {
+    const cam = getCam();
+    const s = state.settings;
+    const st = calculateStorageStats();
+    const effFps = getEffectiveFps();
+
+    return [
+      ['วันที่ / เวลาออกรายงาน', new Date().toLocaleString('th-TH')],
+      ['รุ่นกล้อง (Camera)', cam.name],
+      ['รหัสไฟล์ปัจจุบัน (File / Reel)', formatClipCode()],
+      ['เซนเซอร์ & เมาท์', `${cam.sensor} (${cam.mount})`],
+      ['Recording Codec', s.codec],
+      ['Resolution / Scan Mode', s.resolution],
+      ['Project FPS / S&Q', s.sqFps !== 'Off' ? `${s.fps} fps (S&Q ${s.sqFps})` : `${s.fps} fps`],
+      ['Shutter Angle / Speed', s.shutter],
+      ['Iris / Aperture', s.iris],
+      ['Exposure Mode & ISO', `${s.eiMode} • Base ${s.baseIso} / Active ${s.iso}`],
+      ['ND Filter', s.nd],
+      ['White Balance & Tint', `${s.wb}K (Tint ${s.tint >= 0 ? '+' + s.tint : s.tint} CC)`],
+      ['Gamma / Color Space', s.gamma],
+      ['Monitoring LUT', state.scopes.lut ? s.lut : 'OFF (Log)'],
+      ['Aspect Frame Guides', s.frameGuide],
+      ['Timecode', `${formatSmpteTc(state.tcFrames, effFps)} (${s.tcMode})`],
+      ['Audio Format', s.audioCh],
+      ['Media Slot Mode', s.mediaAction],
+      ['Bitrate & Storage', `${st.mbps} Mbps (${st.gbHr} GB/hr • การ์ด 1TB ถ่ายได้ ${st.rem1TB})`]
+    ];
+  }
+
+  function copyReportText() {
+    const rows = getReportDataRows();
+    const text = '=== SONY DIT CAMERA REPORT ===\n' + rows.map(([k, v]) => `${k}: ${v}`).join('\n');
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand('copy');
+      showToast('📋 คัดลอกรายงาน DIT ลงคลิปบอร์ดเรียบร้อยแล้ว');
+    } catch (err) {
+      showToast('ไม่สามารถคัดลอกอัตโนมัติได้');
+    }
+    document.body.removeChild(ta);
+  }
+
+  function downloadFile(filename, content, mime) {
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  /* ==========================================================================
+     12. REAL-TIME HTML5 CANVAS LIVE VIEWFINDER & SCOPES
+     ========================================================================== */
+  const liveCanvas = document.getElementById('live-canvas');
+  const liveCtx = liveCanvas.getContext('2d', { willReadFrequently: true });
+
+  const bufCanvas = document.createElement('canvas');
+  bufCanvas.width = 384;
+  bufCanvas.height = 216;
+  const bufCtx = bufCanvas.getContext('2d', { willReadFrequently: true });
+
+  const MACBETH_24 = [
+    '#735244','#c29682','#627a9d','#576c43','#8580b1','#67bdaa',
+    '#d67e2c','#505ba6','#c15a63','#5e3c6c','#9dbc40','#e0a32e',
+    '#383d96','#469449','#af363c','#e7c71f','#bb5695','#0885a1',
+    '#f3f3f2','#c8c8c8','#a0a0a0','#7a7a79','#555555','#343434'
+  ];
+
+  function resizeLiveCanvas() {
+    const shell = document.getElementById('canvas-shell');
+    if (!shell) return;
+    const rect = shell.getBoundingClientRect();
+    if (rect.width > 0 && rect.height > 0) {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      liveCanvas.width = Math.round(rect.width * dpr);
+      liveCanvas.height = Math.round(rect.height * dpr);
+      drawLiveCanvasFrame();
+    }
+  }
+
+  function getExposureShiftStops() {
+    const cam = getCam();
+    const s = state.settings;
+    const base = Number(s.baseIso) || cam.specs.baseIsos[0] || 800;
+    const iso = Number(s.iso) || base;
+    const isoEv = Math.log2(iso / base);
+
+    let shEv = 0;
+    const sh = String(s.shutter);
+    if (sh.includes('°')) {
+      shEv = Math.log2((parseFloat(sh) || 180) / 180);
+    } else if (sh.includes('1/')) {
+      shEv = Math.log2(50 / (parseFloat(sh.replace('1/', '')) || 50));
+    }
+
+    const ndMatch = String(s.nd || '').match(/(\d+)\s*stop/i);
+    const ndStops = ndMatch ? parseInt(ndMatch[1], 10) : (String(s.nd).includes('Auto ND') ? 2 : 0);
+
+    const irisMap = { 'T1.4': 1.4, 'T2.0': 0.7, 'T2.8': 0, 'T4.0': -0.7, 'T5.6': -1.4, 'T8.0': -2.1, 'T11': -2.8 };
+    const irisEv = irisMap[s.iris] !== undefined ? irisMap[s.iris] : 0;
+
+    return isoEv * 0.65 + shEv * 0.65 - ndStops * 0.42 + irisEv * 0.45;
+  }
+
+  function paintStudioScene(c, w, h) {
+    const bg = c.createLinearGradient(0, 0, w, h);
+    bg.addColorStop(0, '#1a2234');
+    bg.addColorStop(0.5, '#262330');
+    bg.addColorStop(1, '#111520');
+    c.fillStyle = bg;
+    c.fillRect(0, 0, w, h);
+
+    if (['T1.4', 'T2.0', 'T2.8'].includes(state.settings.iris)) {
+      c.fillStyle = 'rgba(255, 195, 130, 0.14)';
+      c.beginPath(); c.arc(w * 0.28, h * 0.29, 13, 0, Math.PI * 2); c.fill();
+      c.fillStyle = 'rgba(56, 189, 248, 0.13)';
+      c.beginPath(); c.arc(w * 0.56, h * 0.24, 10, 0, Math.PI * 2); c.fill();
+    }
+
+    const win = c.createLinearGradient(w * 0.06, h * 0.17, w * 0.06, h * 0.54);
+    win.addColorStop(0, '#ffffff');
+    win.addColorStop(0.65, '#fff4dc');
+    win.addColorStop(1, '#ffd599');
+    c.fillStyle = win;
+    c.fillRect(w * 0.06, h * 0.17, w * 0.17, h * 0.36);
+    c.strokeStyle = '#181c26';
+    c.lineWidth = 3;
+    c.strokeRect(w * 0.06, h * 0.17, w * 0.17, h * 0.36);
+
+    const cx = w * 0.43;
+    const cy = h * 0.42;
+    c.fillStyle = '#25334a';
+    c.beginPath();
+    c.ellipse(cx, h * 0.85, w * 0.14, h * 0.27, 0, Math.PI, 0);
+    c.fill();
+
+    c.fillStyle = '#b68062';
+    c.fillRect(cx - 9, cy + 20, 18, 20);
+
+    const face = c.createRadialGradient(cx - 11, cy - 8, 4, cx, cy, 34);
+    face.addColorStop(0, '#f0c2a3');
+    face.addColorStop(0.55, '#c88d6a');
+    face.addColorStop(1, '#6b4330');
+    c.fillStyle = face;
+    c.beginPath();
+    c.ellipse(cx, cy, 23, 29, 0, 0, Math.PI * 2);
+    c.fill();
+
+    c.fillStyle = '#161313';
+    c.beginPath();
+    c.arc(cx, cy - 8, 24, Math.PI * 1.05, Math.PI * 1.98);
+    c.fill();
+
+    const gx = w * 0.64;
+    const gy = h * 0.19;
+    const gw = w * 0.29;
+    const gh = h * 0.38;
+    c.fillStyle = '#0f0f10';
+    c.fillRect(gx - 4, gy - 4, gw + 8, gh + 8);
+    const pw = (gw - 10) / 6;
+    const ph = (gh - 6) / 4;
+    for (let r = 0; r < 4; r++) {
+      for (let col = 0; col < 6; col++) {
+        c.fillStyle = MACBETH_24[r * 6 + col];
+        c.fillRect(gx + col * (pw + 2), gy + r * (ph + 2), pw, ph);
+      }
+    }
+
+    const rx = w * 0.06;
+    const ry = h * 0.67;
+    const rw = w * 0.50;
+    const rh = h * 0.10;
+    for (let i = 0; i < 11; i++) {
+      const lum = Math.round((i / 10) * 255);
+      c.fillStyle = `rgb(${lum},${lum},${lum})`;
+      c.fillRect(rx + (i * rw) / 11, ry, rw / 11 + 0.5, rh);
+    }
+  }
+
+  function drawLiveCanvasFrame() {
+    if (state.activeTab !== 2 || liveCanvas.width === 0 || liveCanvas.height === 0) return;
+
+    const bw = bufCanvas.width;
+    const bh = bufCanvas.height;
+    paintStudioScene(bufCtx, bw, bh);
+
+    const img = bufCtx.getImageData(0, 0, bw, bh);
+    const px = img.data;
+
+    const ev = getExposureShiftStops();
+    const gain = Math.pow(2, ev * 0.65);
+
+    const wb = Number(state.settings.wb) || 5600;
+    const tint = Number(state.settings.tint) || 0;
+    const wbShift = (wb - 5600) / 3000;
+    const rMul = Math.max(0.55, 1 + wbShift * 0.28 + tint * 0.015);
+    const gMul = Math.max(0.55, 1 - tint * 0.025);
+    const bMul = Math.max(0.55, 1 - wbShift * 0.30 + tint * 0.015);
+
+    const isLog = /log/i.test(String(state.settings.gamma));
+    const renderFlatLog = isLog && !state.scopes.lut;
+    const isS35Crop = String(state.settings.resolution).includes('S35');
+    const zebraCut = state.settings.zebraLevel === '100%' ? 0.94 : 0.68;
+
+    const wfCols = 96;
+    const wfGrid = new Uint16Array(wfCols * 32);
+
+    for (let y = 0; y < bh; y++) {
+      for (let x = 0; x < bw; x++) {
+        const i = (y * bw + x) * 4;
+        let r = (px[i] / 255) * gain * rMul;
+        let g = (px[i + 1] / 255) * gain * gMul;
+        let b = (px[i + 2] / 255) * gain * bMul;
+
+        r = r / (1 + Math.max(0, r - 0.82) * 1.4);
+        g = g / (1 + Math.max(0, g - 0.82) * 1.4);
+        b = b / (1 + Math.max(0, b - 0.82) * 1.4);
+
+        if (renderFlatLog) {
+          const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+          r = 0.12 + (lum + (r - lum) * 0.50) * 0.68;
+          g = 0.12 + (lum + (g - lum) * 0.50) * 0.68;
+          b = 0.12 + (lum + (b - lum) * 0.50) * 0.68;
+        } else {
+          const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+          r = lum + (r - lum) * 1.16;
+          g = lum + (g - lum) * 1.16;
+          b = lum + (b - lum) * 1.16;
+          r = r < 0.5 ? 2 * r * r : 1 - 2 * (1 - r) * (1 - r);
+          g = g < 0.5 ? 2 * g * g : 1 - 2 * (1 - g) * (1 - g);
+          b = b < 0.5 ? 2 * b * b : 1 - 2 * (1 - b) * (1 - b);
+        }
+
+        r = Math.max(0, Math.min(1, r));
+        g = Math.max(0, Math.min(1, g));
+        b = Math.max(0, Math.min(1, b));
+
+        const luma = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+
+        if (state.scopes.waveform && (y % 2 === 0)) {
+          const wx = Math.min(wfCols - 1, Math.floor((x / bw) * wfCols));
+          const wy = Math.min(31, Math.max(0, Math.floor(luma * 31)));
+          wfGrid[wy * wfCols + wx]++;
+        }
+
+        let oR = r * 255;
+        let oG = g * 255;
+        let oB = b * 255;
+
+        if (state.scopes.falseColor) {
+          if (luma < 0.05) { oR = 95; oG = 0; oB = 160; }
+          else if (luma < 0.16) { oR = 20; oG = 80; oB = 220; }
+          else if (luma < 0.36) { oR = 20; oG = 190; oB = 210; }
+          else if (luma >= 0.41 && luma <= 0.48) { oR = 45; oG = 215; oB = 75; }
+          else if (luma >= 0.52 && luma <= 0.62) { oR = 245; oG = 135; oB = 185; }
+          else if (luma >= 0.80 && luma < 0.93) { oR = 245; oG = 220; oB = 30; }
+          else if (luma >= 0.93) { oR = 240; oG = 35; oB = 35; }
+          else {
+            const gr = luma * 220;
+            oR = gr; oG = gr; oB = gr;
+          }
+        }
+
+        if (state.scopes.zebras && ((x + y) % 6) < 3 && luma >= zebraCut) {
+          oR = 255; oG = 255; oB = 255;
+        }
+
+        px[i] = oR;
+        px[i + 1] = oG;
+        px[i + 2] = oB;
+      }
+    }
+
+    bufCtx.putImageData(img, 0, 0);
+
+    const W = liveCanvas.width;
+    const H = liveCanvas.height;
+    liveCtx.clearRect(0, 0, W, H);
+
+    if (isS35Crop) {
+      liveCtx.drawImage(bufCanvas, bw * 0.15, bh * 0.15, bw * 0.7, bh * 0.7, 0, 0, W, H);
+    } else {
+      liveCtx.drawImage(bufCanvas, 0, 0, W, H);
+    }
+
+    if (state.scopes.guide && state.settings.frameGuide !== 'OFF') {
+      paintFrameGuides(liveCtx, W, H, state.settings.frameGuide);
+    }
+
+    if (state.settings.sqFps === 'Off' && !String(state.settings.audioCh).includes('OFF')) {
+      paintAudioBars(liveCtx, W, H);
+    }
+
+    if (state.scopes.waveform) {
+      paintWaveformScope(liveCtx, W, H, wfGrid, wfCols);
+    }
+  }
+
+  function paintFrameGuides(c, W, H, ratio) {
+    c.save();
+    c.strokeStyle = 'rgba(255, 255, 255, 0.75)';
+    c.fillStyle = 'rgba(0, 0, 0, 0.45)';
+    c.lineWidth = Math.max(1, W * 0.0018);
+
+    if (ratio === '2.39:1') {
+      const h2 = W / 2.39;
+      const bar = Math.max(0, (H - h2) / 2);
+      c.fillRect(0, 0, W, bar);
+      c.fillRect(0, H - bar, W, bar);
+      c.strokeRect(0, bar, W, H - bar * 2);
+    } else if (ratio === '1.85:1') {
+      const h2 = W / 1.85;
+      const bar = Math.max(0, (H - h2) / 2);
+      c.fillRect(0, 0, W, bar);
+      c.fillRect(0, H - bar, W, bar);
+      c.strokeRect(0, bar, W, H - bar * 2);
+    } else if (ratio === '9:16 Vertical') {
+      const w2 = H * (9 / 16);
+      const bar = Math.max(0, (W - w2) / 2);
+      c.fillRect(0, 0, bar, H);
+      c.fillRect(W - bar, 0, bar, H);
+      c.strokeRect(bar, 0, w2, H);
+    } else {
+      c.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+      c.strokeRect(W * 0.05, H * 0.05, W * 0.9, H * 0.9);
+    }
+
+    const cr = Math.max(6, W * 0.012);
+    c.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+    c.beginPath();
+    c.moveTo(W / 2 - cr, H / 2);
+    c.lineTo(W / 2 + cr, H / 2);
+    c.moveTo(W / 2, H / 2 - cr);
+    c.lineTo(W / 2, H / 2 + cr);
+    c.stroke();
+    c.restore();
+  }
+
+  function paintAudioBars(c, W, H) {
+    const chCount = String(state.settings.audioCh).includes('4Ch') ? 4 : 2;
+    const x = W * 0.022;
+    const mh = Math.max(4, H * 0.011);
+    const mw = W * 0.13;
+    const totalH = chCount * (mh + 3);
+    const y = H * 0.86 - totalH;
+
+    c.save();
+    c.fillStyle = 'rgba(0,0,0,0.62)';
+    c.fillRect(x - 4, y - 4, mw + 8, totalH + 6);
+
+    for (let i = 0; i < chCount; i++) {
+      const by = y + i * (mh + 3);
+      c.fillStyle = '#1e293b';
+      c.fillRect(x, by, mw, mh);
+      const grad = c.createLinearGradient(x, 0, x + mw, 0);
+      grad.addColorStop(0, '#22c55e');
+      grad.addColorStop(0.76, '#eab308');
+      grad.addColorStop(1, '#ef4444');
+      c.fillStyle = grad;
+      c.fillRect(x, by, mw * state.audioLevels[i], mh);
+    }
+    c.restore();
+  }
+
+  function paintWaveformScope(c, W, H, grid, cols) {
+    const sw = W * 0.22;
+    const sh = H * 0.21;
+    const sx = W - sw - W * 0.02;
+    const sy = H - sh - H * 0.09;
+
+    c.save();
+    c.fillStyle = 'rgba(6, 10, 16, 0.84)';
+    c.fillRect(sx, sy, sw, sh);
+    c.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+    c.lineWidth = 1;
+    c.strokeRect(sx, sy, sw, sh);
+
+    for (let wx = 0; wx < cols; wx++) {
+      const px = sx + (wx / cols) * sw;
+      for (let wy = 0; wy < 32; wy++) {
+        const cnt = grid[wy * cols + wx];
+        if (cnt > 0) {
+          const py = sy + sh - ((wy + 0.5) / 32) * sh;
+          const alpha = Math.min(0.95, 0.22 + cnt * 0.09);
+          c.fillStyle = `rgba(56, 189, 248, ${alpha})`;
+          c.fillRect(px, py, Math.max(1.5, sw / cols), Math.max(1.5, sh / 32));
+        }
+      }
+    }
+    c.restore();
+  }
+
+  function animationLoop(now) {
+    const dt = Math.min(0.25, (now - state.lastTick) / 1000);
+    state.lastTick = now;
+
+    const effFps = getEffectiveFps();
+    const shouldRunTc = state.recording || state.settings.tcMode === 'Free Run';
+    if (shouldRunTc) {
+      state.tcFrames += Math.max(1, Math.round(dt * effFps));
+    }
+
+    if (state.recording) {
+      state.audioLevels = state.audioLevels.map((lvl, idx) => {
+        const target = 0.25 + Math.abs(Math.sin(now * 0.004 + idx * 1.7)) * 0.55;
+        return lvl + (target - lvl) * 0.25;
+      });
+    }
+
+    if (state.activeTab === 2) {
+      document.getElementById('mon-tc-label').textContent = `TC ${formatSmpteTc(state.tcFrames, effFps)}`;
+      drawLiveCanvasFrame();
+    }
+
+    requestAnimationFrame(animationLoop);
+  }
+
+  /* ==========================================================================
+     13. EVENT BINDING & INITIALIZATION
+     ========================================================================== */
+  function bindEvents() {
+    document.querySelectorAll('.main-nav-tab').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    document.getElementById('open-portal-btn').addEventListener('click', openPortalModal);
+    document.getElementById('hub-open-portal-btn').addEventListener('click', openPortalModal);
+    document.getElementById('close-portal-btn').addEventListener('click', closePortalModal);
+    document.getElementById('portal-backdrop').addEventListener('click', e => {
+      if (e.target.id === 'portal-backdrop') closePortalModal();
+    });
+    document.getElementById('portal-flagship-grid').addEventListener('click', e => {
+      const btn = e.target.closest('[data-portal-launch]');
+      if (!btn) return;
+      closePortalModal();
+      selectCamera(btn.dataset.portalLaunch, true);
+    });
+
+    document.getElementById('active-cam-pill').addEventListener('click', () => switchTab(1));
+
+    document.getElementById('hub-filter-pills').addEventListener('click', e => {
+      const btn = e.target.closest('[data-hub-filter]');
+      if (!btn) return;
+      state.hubFilter = btn.dataset.hubFilter;
+      renderTab1Hub();
+    });
+
+    document.getElementById('hub-search-input').addEventListener('input', e => {
+      state.hubSearch = e.target.value;
+      renderTab1Hub();
+    });
+
+    document.getElementById('cam-cards-grid').addEventListener('click', e => {
+      const btn = e.target.closest('[data-choose-cam]');
+      if (!btn) return;
+      selectCamera(btn.dataset.chooseCam, true);
+    });
+
+    document.getElementById('tgl-lut').addEventListener('click', () => {
+      state.scopes.lut = !state.scopes.lut;
+      if (state.scopes.lut && String(state.settings.lut).toUpperCase().startsWith('OFF')) {
+        state.settings.lut = getCam().specs.lutOptions[0];
+      }
+      renderTab2QuickDit();
+    });
+
+    document.getElementById('tgl-fc').addEventListener('click', () => {
+      state.scopes.falseColor = !state.scopes.falseColor;
+      if (state.scopes.falseColor) state.scopes.zebras = false;
+      renderTab2QuickDit();
+    });
+
+    document.getElementById('tgl-zebra').addEventListener('click', () => {
+      state.scopes.zebras = !state.scopes.zebras;
+      if (state.scopes.zebras) {
+        state.scopes.falseColor = false;
+        if (state.settings.zebraLevel === 'OFF') state.settings.zebraLevel = '70%';
+      }
+      renderTab2QuickDit();
+    });
+
+    document.getElementById('tgl-guide').addEventListener('click', () => {
+      state.scopes.guide = !state.scopes.guide;
+      if (state.scopes.guide && state.settings.frameGuide === 'OFF') {
+        state.settings.frameGuide = '2.39:1';
+      }
+      renderTab2QuickDit();
+    });
+
+    document.getElementById('tgl-wave').addEventListener('click', () => {
+      state.scopes.waveform = !state.scopes.waveform;
+      renderTab2QuickDit();
+    });
+
+    document.getElementById('tgl-rec').addEventListener('click', () => {
+      state.recording = !state.recording;
+      if (!state.recording) {
+        state.fileNaming.clip = Math.min(999, (Number(state.fileNaming.clip) || 1) + 1);
+      }
+      showToast(state.recording ? `● เริ่มบันทึก ${formatClipCode()}` : `■ หยุดบันทึก • คลิปถัดไป ${formatClipCode()}`);
+      renderTab2QuickDit();
+    });
+
+    document.querySelectorAll('.preset-btn[data-preset]').forEach(btn => {
+      btn.addEventListener('click', () => applyQuickPreset(btn.dataset.preset));
+    });
+
+    document.getElementById('q-cam-id-input').addEventListener('input', e => {
+      state.fileNaming.camId = String(e.target.value || 'A').toUpperCase();
+      document.getElementById('q-clip-preview').textContent = formatClipCode();
+      document.getElementById('mon-clip-label').textContent = formatClipCode();
+    });
+    document.getElementById('q-reel-num-input').addEventListener('change', e => {
+      state.fileNaming.reel = Math.max(1, Math.min(999, Number(e.target.value) || 1));
+      renderTab2QuickDit();
+    });
+    document.getElementById('q-clip-num-input').addEventListener('change', e => {
+      state.fileNaming.clip = Math.max(1, Math.min(999, Number(e.target.value) || 1));
+      renderTab2QuickDit();
+    });
+    document.getElementById('q-next-clip-btn').addEventListener('click', incrementClipNumber);
+    document.getElementById('q-next-reel-btn').addEventListener('click', incrementReelNumber);
+    document.getElementById('q-reset-a001-btn').addEventListener('click', resetFileNameToA001C001);
+    document.getElementById('m3-reset-a001-btn').addEventListener('click', resetFileNameToA001C001);
+
+    document.getElementById('quick-cards-container').addEventListener('click', e => {
+      const optBtn = e.target.closest('[data-q-set]');
+      if (optBtn) {
+        const key = optBtn.dataset.qSet;
+        const raw = decodeURIComponent(optBtn.dataset.qVal);
+        const val = (key === 'fps' || key === 'baseIso' || key === 'iso' || key === 'wb') ? Number(raw) : raw;
+        setCameraSetting(key, val);
+        return;
+      }
+
+      const tintBtn = e.target.closest('[data-tint-delta]');
+      if (tintBtn) {
+        const delta = Number(tintBtn.dataset.tintDelta);
+        const nextTint = Math.max(-5, Math.min(5, (Number(state.settings.tint) || 0) + delta));
+        setCameraSetting('tint', nextTint);
+        return;
+      }
+
+      const jumpBtn = e.target.closest('[data-jump-key]');
+      if (jumpBtn) {
+        jumpToSettingInRealMenu(jumpBtn.dataset.jumpKey);
+      }
+    });
+
+    document.getElementById('quick-cards-container').addEventListener('input', e => {
+      if (e.target && e.target.id === 'wb-kelvin-slider') {
+        setCameraSetting('wb', Number(e.target.value));
+      }
+    });
+
+    document.getElementById('btn-back-to-quick').addEventListener('click', () => switchTab(2));
+
+    document.querySelectorAll('.dpad-mini-bar [data-nav]').forEach(btn => {
+      btn.addEventListener('click', () => stepRealMenuNav(btn.dataset.nav));
+    });
+
+    document.getElementById('real-camera-screen').addEventListener('click', e => {
+      const subModeBtn = e.target.closest('[data-osd-submode]');
+      if (subModeBtn) {
+        state.osdSubMode = subModeBtn.dataset.osdSubmode;
+        renderTab3RealMenu();
+        return;
+      }
+
+      const directChip = e.target.closest('[data-osd-direct-key]');
+      if (directChip) {
+        jumpToSettingInRealMenu(directChip.dataset.osdDirectKey);
+        return;
+      }
+
+      const stJump = e.target.closest('[data-st-jump]');
+      if (stJump) {
+        jumpToSettingInRealMenu(stJump.dataset.stJump);
+        return;
+      }
+
+      const catBtn = e.target.closest('[data-m-tab]');
+      if (catBtn) {
+        state.menuTabIdx = Number(catBtn.dataset.mTab);
+        state.menuSubIdx = 0;
+        state.menuPageIdx = 0;
+        state.menuItemIdx = 0;
+        state.openDrawerKey = null;
+        renderTab3RealMenu();
+        return;
+      }
+
+      const subBtn = e.target.closest('[data-m-sub]');
+      if (subBtn) {
+        state.menuSubIdx = Number(subBtn.dataset.mSub);
+        state.menuItemIdx = 0;
+        state.openDrawerKey = null;
+        renderTab3RealMenu();
+        return;
+      }
+
+      const pgBtn = e.target.closest('[data-m-page]');
+      if (pgBtn) {
+        state.menuPageIdx = Number(pgBtn.dataset.mPage);
+        state.menuItemIdx = 0;
+        state.openDrawerKey = null;
+        renderTab3RealMenu();
+        return;
+      }
+
+      const row = e.target.closest('[data-m-row]');
+      if (row) {
+        const idx = Number(row.dataset.mRow);
+        const key = row.dataset.mKey;
+        state.menuItemIdx = idx;
+        const cam = getCam();
+        if (cam.uiStyle === 'vertical-alpha' || cam.uiStyle === 'classic-alpha') {
+          state.openDrawerKey = state.openDrawerKey === key ? null : key;
+        }
+        renderTab3RealMenu();
+        return;
+      }
+
+      const pickBtn = e.target.closest('[data-pick-key]');
+      if (pickBtn) {
+        const key = pickBtn.dataset.pickKey;
+        const raw = decodeURIComponent(pickBtn.dataset.pickVal);
+        const val = (key === 'fps' || key === 'baseIso' || key === 'iso' || key === 'wb' || key === 'tint') ? Number(raw) : raw;
+        setCameraSetting(key, val);
+      }
+    });
+
+    document.getElementById('finder-search-input').addEventListener('input', e => {
+      state.finderQuery = e.target.value;
+      renderTab4FinderAndReport();
+    });
+
+    document.getElementById('finder-clear-btn').addEventListener('click', () => {
+      state.finderQuery = '';
+      document.getElementById('finder-search-input').value = '';
+      renderTab4FinderAndReport();
+    });
+
+    document.getElementById('finder-topic-grid').addEventListener('click', e => {
+      const btn = e.target.closest('[data-finder-topic]');
+      if (!btn) return;
+      state.finderQuery = '';
+      document.getElementById('finder-search-input').value = '';
+      state.finderTopicId = btn.dataset.finderTopic;
+      renderTab4FinderAndReport();
+    });
+
+    document.getElementById('finder-answer-area').addEventListener('click', e => {
+      const btn = e.target.closest('[data-jump-key]');
+      if (!btn) return;
+      jumpToSettingInRealMenu(btn.dataset.jumpKey);
+    });
+
+    document.getElementById('drill-scenario-box').addEventListener('click', e => {
+      if (e.target.closest('#drill-check-btn')) {
+        verifyCurrentDrill();
+      } else if (e.target.closest('#drill-auto-btn')) {
+        applyDrillTarget(getCurrentDrill());
+      } else if (e.target.closest('#drill-next-btn')) {
+        state.drillIdx = (state.drillIdx + 1) % DIT_DRILLS.length;
+        renderTab4FinderAndReport();
+      }
+    });
+
+    document.getElementById('btn-copy-rep').addEventListener('click', copyReportText);
+
+    document.getElementById('btn-csv-rep').addEventListener('click', () => {
+      const rows = getReportDataRows();
+      const csv = '\uFEFFParameter,Value\n' + rows.map(([k, v]) =>
+        `"${String(k).replace(/"/g, '""')}","${String(v).replace(/"/g, '""')}"`
+      ).join('\n');
+      downloadFile(`${getCam().short.replace(/\s+/g, '_')}_${formatClipCode()}_DIT_Report.csv`, csv, 'text/csv;charset=utf-8;');
+      showToast('📊 ดาวน์โหลดไฟล์ CSV เรียบร้อยแล้ว');
+    });
+
+    document.getElementById('btn-json-rep').addEventListener('click', () => {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        camera: getCam().name,
+        fileCode: formatClipCode(),
+        fileNaming: state.fileNaming,
+        settings: state.settings,
+        scopes: state.scopes,
+        storage: calculateStorageStats()
+      };
+      downloadFile(`${getCam().short.replace(/\s+/g, '_')}_${formatClipCode()}_DIT_Report.json`, JSON.stringify(payload, null, 2), 'application/json');
+      showToast('💾 ดาวน์โหลดไฟล์ JSON เรียบร้อยแล้ว');
+    });
+
+    window.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && state.portalOpen) {
+        closePortalModal();
+        return;
+      }
+      if (state.activeTab !== 3) return;
+      const tag = document.activeElement ? document.activeElement.tagName : '';
+      if (tag === 'INPUT' || tag === 'SELECT') return;
+
+      if (e.key === 'ArrowUp') { e.preventDefault(); stepRealMenuNav('up'); }
+      else if (e.key === 'ArrowDown') { e.preventDefault(); stepRealMenuNav('down'); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); stepRealMenuNav('left'); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); stepRealMenuNav('right'); }
+      else if (e.key === 'Enter') { e.preventDefault(); stepRealMenuNav('set'); }
+      else if (e.key === 'Backspace' || e.key === 'Escape') { e.preventDefault(); stepRealMenuNav('back'); }
+    });
+
+    window.addEventListener('resize', resizeLiveCanvas);
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    selectCamera('fx5', false);
+    bindEvents();
+    renderTab1Hub();
+    resizeLiveCanvas();
+    requestAnimationFrame(animationLoop);
+  });
+})();
+</script>
+</body>
+</html>
